@@ -30,7 +30,13 @@
 
   .page { max-width: 760px; margin: 0 auto; padding: 24px 20px 0; }
 
-  header { text-align: center; }
+  /* Dark band so the logo stands off the cream page. Uses the dark logo, made for dark backgrounds. */
+  header {
+    text-align: center;
+    background: var(--charcoal);
+    border-bottom: 4px solid var(--orange);
+    padding: 20px 20px 18px;
+  }
   header img {
     display: block;
     margin: 0 auto;
@@ -43,11 +49,12 @@
     font-size: 1.6rem;
     font-weight: normal;
     font-style: italic;
-    color: var(--charcoal);
+    color: var(--cream);
   }
   .intro {
     max-width: 600px;
     margin: 0 auto 28px;
+    padding-top: 22px;
     text-align: center;
   }
 
@@ -98,6 +105,10 @@
   .steps h3 { margin: 0 0 4px; font-size: 1.15rem; color: var(--charcoal); }
   .steps p { margin: 0 0 6px; }
   .bring { font-size: 0.95rem; }
+  ul.points { margin: 0 0 8px; padding-left: 22px; list-style: square; }
+  ul.points li { margin: 2px 0; }
+  ul.points li::marker { color: var(--orange); }
+  p.bring + ul.points { margin-top: -4px; }
   .bring b { color: var(--charcoal); }
 
   .note {
@@ -169,12 +180,12 @@
 </style>
 </head>
 <body>
-<div class="page">
+<header>
+  <img src="logos/jeremy-logo-dark.png" alt="Jeremy's Home Loans" width="500" height="300">
+  <h1>Here's the plan - home loans, paperwork, and explanations.</h1>
+</header>
 
-  <header>
-    <img src="logos/jeremy-logo.png" alt="Jeremy's Home Loans" width="500" height="300">
-    <h1>Here's the plan - home loans, paperwork, and explanations.</h1>
-  </header>
+<div class="page">
 
   <p class="intro">
     I'm Jeremy. I make home loans for people who work for themselves.
@@ -194,10 +205,12 @@
           Before anything else, I'll tell you straight whether my loan works for you. I make one kind:
           a <span class="term">bank statement loan<button class="info" data-term="bsl" type="button" title="click this to explain this" aria-label="What's a bank statement loan?">i</button></span>
           for a self-employed person buying a home they'll live in. To qualify you'll need:
-          the same business for at least 2 years, a
-          <span class="term">credit score<button class="info" data-term="credit" type="button" title="click this to explain this" aria-label="What's a credit score?">i</button></span>
-          of at least 660, and no missed rent or mortgage payments in the last 12 months.
         </p>
+        <ul class="points">
+          <li>The same business for at least 2 years.</li>
+          <li>A <span class="term">credit score<button class="info" data-term="credit" type="button" title="click this to explain this" aria-label="What's a credit score?">i</button></span> of at least 660.</li>
+          <li>No missed rent or mortgage payments in the last 12 months.</li>
+        </ul>
         <p class="bring"><b>You bring:</b> a rough idea of the price you want to pay and how much you can put down.</p>
       </li>
 
@@ -205,13 +218,23 @@
         <h3>Apply</h3>
         <p>
           You fill in the application, called
-          <span class="term">Form 1003<button class="info" data-term="1003" type="button" title="click this to explain this" aria-label="What's Form 1003?">i</button></span>:
-          who you are, what you earn, what you own, what you owe, and the home. Within 3 business days
-          you get a
-          <span class="term">Loan Estimate<button class="info" data-term="le" type="button" title="click this to explain this" aria-label="What's a Loan Estimate?">i</button></span>:
-          your rate, your payment, and your costs, on three pages. If you like the rate, you can
-          <span class="term">lock it<button class="info" data-term="lock" type="button" title="click this to explain this" aria-label="What's a rate lock?">i</button></span>.
+          <span class="term">Form 1003<button class="info" data-term="1003" type="button" title="click this to explain this" aria-label="What's Form 1003?">i</button></span>.
+          It asks:
         </p>
+        <ul class="points">
+          <li>Who you are.</li>
+          <li>What you earn.</li>
+          <li>What you own, and what you owe.</li>
+          <li>The home you want to buy.</li>
+        </ul>
+        <p>Then:</p>
+        <ul class="points">
+          <li>Within 3 business days you get a
+            <span class="term">Loan Estimate<button class="info" data-term="le" type="button" title="click this to explain this" aria-label="What's a Loan Estimate?">i</button></span>:
+            your rate, your payment, and your costs, on three pages.</li>
+          <li>If you like the rate, you can
+            <span class="term">lock it<button class="info" data-term="lock" type="button" title="click this to explain this" aria-label="What's a rate lock?">i</button></span>.</li>
+        </ul>
         <p class="bring"><b>You bring:</b> your details, the home's address, its price, and how much you want to borrow.</p>
       </li>
 
@@ -226,23 +249,37 @@
           <span class="term">title<button class="info" data-term="title" type="button" title="click this to explain this" aria-label="What's title?">i</button></span>
           search on the home.
         </p>
-        <p class="bring"><b>You bring:</b> 12 months of business bank statements, proof you've run the business for 2 years
-          (like a business license or a letter from your accountant), statements showing your savings, and proof of homeowner's insurance.
-          Be ready to explain any big deposit that isn't from your business.</p>
+        <p class="bring"><b>You bring:</b></p>
+        <ul class="points bring">
+          <li>12 months of business bank statements.</li>
+          <li>Proof you've run the business for 2 years, like a business license or a letter from your accountant.</li>
+          <li>Statements showing your savings.</li>
+          <li>Proof of homeowner's insurance.</li>
+          <li>An explanation for any big deposit that isn't from your business.</li>
+        </ul>
       </li>
 
       <li>
         <h3>Get a decision</h3>
         <p>
           An <span class="term">underwriter<button class="info" data-term="uw" type="button" title="click this to explain this" aria-label="What's an underwriter?">i</button></span>
-          checks three things. Have you paid debts back before? Can you afford the payment
-          (<span class="term">DTI<button class="info" data-term="dti" type="button" title="click this to explain this" aria-label="What's DTI?">i</button></span>)?
-          Is the home worth enough
-          (<span class="term">LTV<button class="info" data-term="ltv" type="button" title="click this to explain this" aria-label="What's LTV?">i</button></span>)?
-          You'll hear yes, yes with
-          <span class="term">conditions<button class="info" data-term="cond" type="button" title="click this to explain this" aria-label="What are conditions?">i</button></span>,
-          on hold, or no. If it's no, I'll tell you exactly which rule you missed.
+          checks three things:
         </p>
+        <ul class="points">
+          <li><b>Credit:</b> have you paid debts back before?</li>
+          <li><b>Capacity:</b> can you afford the payment?
+            (<span class="term">DTI<button class="info" data-term="dti" type="button" title="click this to explain this" aria-label="What's DTI?">i</button></span>)</li>
+          <li><b>Collateral:</b> is the home worth enough?
+            (<span class="term">LTV<button class="info" data-term="ltv" type="button" title="click this to explain this" aria-label="What's LTV?">i</button></span>)</li>
+        </ul>
+        <p>You'll hear one of four answers:</p>
+        <ul class="points">
+          <li>Yes.</li>
+          <li>Yes, with
+            <span class="term">conditions<button class="info" data-term="cond" type="button" title="click this to explain this" aria-label="What are conditions?">i</button></span>.</li>
+          <li>On hold.</li>
+          <li>No. If it's no, I'll tell you exactly which rule you missed.</li>
+        </ul>
         <p class="bring"><b>You bring:</b> anything on the conditions list, as fast as you can.</p>
       </li>
 
@@ -312,7 +349,9 @@
 
   document.querySelectorAll(".info").forEach(btn => {
     btn.addEventListener("click", () => {
-      const host = btn.closest("p");
+      // Open the explanation under the bullet or paragraph the word is in.
+      const host = btn.closest("ul.points > li, p");
+      const inBullet = host.tagName === "LI";
       const id = "explain-" + btn.dataset.term;
       let box = document.getElementById(id);
       if (!box) {
@@ -321,7 +360,14 @@
         box.className = "explain";
         box.id = id;
         box.innerHTML = "<b>" + word + ":</b> " + text;
-        host.after(box);
+        if (inBullet) {
+          host.append(box);
+        } else {
+          // Put it after any explanations already open under this paragraph, so they stay in reading order.
+          let spot = host;
+          while (spot.nextElementSibling && spot.nextElementSibling.classList.contains("explain")) spot = spot.nextElementSibling;
+          spot.after(box);
+        }
         btn.setAttribute("aria-controls", id);
         btn.setAttribute("aria-expanded", "true");
         return;
