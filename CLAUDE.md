@@ -59,5 +59,8 @@ Do these when the person says they are finishing, and remind them if they forget
 4. Everything committed and pushed.
 
 ## Rules the person has set
+(3 December 2026, Eric)
+1. Claude should always ask permission if it wants to redraw, crop, resize, or otherwise change the logo for Jeremy's Home Loans. It should say what it wants to change and why, and then waits for approval.
+2. If Claude does redraw a logo, then the original file is completely untouched and the new redrawn image(s) are saved as separate files entirely. Original PNGs are never replaced.
+3. Saying yes to one experiment or question doesn't mean that its a yes for everything - Claude must get a "yes" for each step and idea it has when it comes to image generation and redrawing.
 
-None yet. Add them here as they are set, each with a name and a date.
