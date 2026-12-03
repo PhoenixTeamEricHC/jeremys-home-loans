@@ -156,6 +156,7 @@
   ol.next-steps > li { margin: 0 0 12px; }
   ol.next-steps > li::marker { color: var(--orange); font-weight: bold; }
   .when { display: inline-block; font-size: 0.85rem; font-weight: bold; color: var(--charcoal); background: var(--cream); border: 1px solid var(--orange); padding: 0 6px; margin-left: 4px; }
+  .hold { margin: 6px 0 0; padding: 6px 10px; font-size: 0.9rem; border-left: 3px solid var(--orange); background: var(--cream); }
   .contact { margin-top: 18px; padding: 12px 16px; border: 2px solid var(--blue); background: #e6f1f8; color: var(--charcoal); }
   .contact h3 { margin: 0 0 6px; }
 
@@ -518,7 +519,7 @@ function assetsHTML() {
       <td><button class="btn remove" data-remove="assets" data-i="${i}" aria-label="Remove account ${i + 1}">Remove</button></td></tr>`).join("");
   return (loadedFrom ? `<p class="ok loaded">Filled in from <b>${esc(loadedFrom)}</b>. Look each line over and fix anything that's wrong.</p>` : "") +
     `<div class="need"><p>Your bank accounts, savings, and retirement accounts, with what's in each today. It shows me where your down payment comes from, and what you'll have left after closing (your ${"reserves"}${info("reserves")}).</p>
-     <p><span class="req">required</span>: at least one account, with a name and a balance on every line.</p></div>
+     <p><span class="req">Required:</span> At least one account, with a name and a balance on every line.</p></div>
     <table class="rows"><thead><tr><th>What it is (e.g. "Personal savings ...1187")</th><th>Balance</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="3"><i>No accounts yet.</i></td></tr>`}</tbody></table>
     <button class="btn small next" data-add="assets">+ Add an account</button>`;
 }
@@ -530,7 +531,7 @@ function debtsHTML() {
       <td><button class="btn remove" data-remove="debts" data-i="${i}" aria-label="Remove debt ${i + 1}">Remove</button></td></tr>`).join("");
   return (loadedFrom ? `<p class="ok loaded">Filled in from <b>${esc(loadedFrom)}</b>. Look each line over and fix anything that's wrong.</p>` : "") +
     `<div class="need"><p>Every loan and card you pay on: car loans, student loans, credit cards, and the like. I need what you still owe and what you pay each month.</p>
-     <p><span class="req">required</span>: list each debt with all three boxes filled in, or tick "I don't owe anything."</p></div>
+     <p><span class="req">Required:</span> List each debt with all three boxes filled in, or tick "I don't owe anything."</p></div>
     <p><label><input type="checkbox" id="nodebts"${app.noDebts ? " checked" : ""}> I don't owe anything.</label></p>
     <div id="debt-rows"${app.noDebts ? " hidden" : ""}>
     <table class="rows"><thead><tr><th>What it is</th><th>Still owed</th><th>Monthly payment</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="4"><i>No debts listed yet.</i></td></tr>`}</tbody></table>
@@ -604,14 +605,15 @@ function doneHTML() {
           <li>Your income. <i>Still to come, from your bank statements.</i></li>
           <li>Your Social Security number. <i>Still to come: this page doesn't ask for it.</i></li>
         </ul></li>
-      <li><b>You hand over the rest of the paperwork.</b> <span class="when">As soon as you can</span>
+      <li><b>You hand over the rest of the paperwork.</b> <span class="when">Later</span>
         <ul class="points">
           <li>Proof you've run the business for 2 years, like a business license or a letter from your accountant.</li>
           <li>Statements showing your savings.</li>
           <li>Proof of homeowner's insurance.</li>
           <li>An explanation for any big deposit that isn't from your business.</li>
         </ul>
-        I also order an ${"appraisal"}${info("appraisal")} and a ${"title"}${info("title")} search on the home.</li>
+        I also order an ${"appraisal"}${info("appraisal")} and a ${"title"}${info("title")} search on the home.
+        <p class="hold"><b>Hang tight on this one for now.</b> I'll tell you where to send these once this part is ready.</p></li>
       <li><b>You get a decision.</b> <span class="when">Within 30 days of a complete application</span><br>
         An ${"underwriter"}${info("uw")} decides: yes, yes with ${"conditions"}${info("cond")}, on hold, or no. If it's no, I'll tell you exactly which rule you missed.</li>
       <li><b>You get your Closing Disclosure${info("cd")}, then you close.</b> <span class="when">At least 3 business days before closing</span><br>
