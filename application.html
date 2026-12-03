@@ -242,11 +242,30 @@ function blank() {
     debts: [],
     noDebts: false,
     loanAndProperty: { purpose: "", address: "", kind: "", occupancy: "", price: "", downPayment: "", loanAmount: "", downPaymentFrom: "" },
-    declarations: { willLiveInTheHome: null, ownedAHomeInLastThreeYears: null, borrowingAnyOfTheDownPayment: null, bankruptcyInLastSevenYears: null, foreclosureInLastSevenYears: null, partyToALawsuit: null, coSignerOnAnotherDebt: null }
+    declarations: blankDeclarations(),
+    hasCoBorrower: null,  // optional: blank or No means it's just the borrower
+    co: blankCo()
   };
 }
+function blankDeclarations() {
+  return { willLiveInTheHome: null, ownedAHomeInLastThreeYears: null, borrowingAnyOfTheDownPayment: null, bankruptcyInLastSevenYears: null, foreclosureInLastSevenYears: null, partyToALawsuit: null, coSignerOnAnotherDebt: null };
+}
+// The co-borrower: the same details as the borrower, except the home and the loan, which they share.
+function blankCo() {
+  return {
+    borrower: { name: "", dateOfBirth: "", maritalStatus: "", dependents: "", citizenship: "", phone: "", email: "" },
+    sameAddress: false,
+    currentAddress: { street: "", city: "", state: "", zip: "", housing: "", monthlyRent: "", yearsThere: "" },
+    employment: { kind: "", business: "", role: "", ownership: "", started: "", businessAddress: "", businessPhone: "" },
+    assets: [], debts: [], noDebts: false,
+    declarations: blankDeclarations()
+  };
+}
+const hasCo = () => app.hasCoBorrower === true;
+const coName = () => (app.co.borrower.name || "").trim().split(" ")[0] || "the person applying with you";
 let app = blank();
 let loadedFrom = null;      // file name, if the person loaded one
+let loadedCo = false;      // the file had a co-borrower in it
 let fromCheck = false;      // came here from the check page to fix something
 
 const get = path => path.split(".").reduce((o, k) => (o == null ? o : o[k]), app);
@@ -256,6 +275,65 @@ const money = n => empty(n) || isNaN(Number(n)) ? "" : "$" + Number(n).toLocaleS
 
 // --- The pages ----------------------------------------------------
 // type: text, email, tel, date, number, money, select, textarea, yesno
+// The co-borrower's pages. Each one is skipped when no one is applying with the borrower.
+function coPages() {
+  const skip = () => !hasCo();
+  const ownAddr = () => !app.co.sameAddress;
+  const intro = what => `<p>Now ${what} for <b>${esc(coName())}</b>, the person applying with you. Answer these for them.</p>`;
+  return [
+    { id: "co-about", co: true, skip, title: "Applying with you: about them",
+      needFn: () => intro("the basics") + `<p>I don't ask for their Social Security number on this page.</p>`,
+      fields: [
+        { key: "co.borrower.name", label: "Their full name", type: "text", required: true, help: "As it's written on their ID." },
+        { key: "co.borrower.dateOfBirth", label: "Date of birth", type: "date", required: true },
+        { key: "co.borrower.maritalStatus", label: "Marital status", type: "select", options: ["Married", "Separated", "Unmarried"], required: true, help: "\"Unmarried\" includes single, divorced, and widowed." },
+        { key: "co.borrower.dependents", label: "Number of dependents", type: "number", required: true, term: "dependents" },
+        { key: "co.borrower.citizenship", label: "Citizenship", type: "select", options: ["U.S. citizen", "Permanent resident", "Non-permanent resident"], required: true },
+        { key: "co.borrower.phone", label: "Phone", type: "tel", required: true },
+        { key: "co.borrower.email", label: "Email", type: "email", required: true }
+      ] },
+    { id: "co-current", co: true, skip, title: "Applying with you: where they live now",
+      needFn: () => intro("their address"),
+      fields: [
+        { key: "co.sameAddress", label: "They live at the same address as you.", type: "check", help: "Tick this and you can skip the address boxes." },
+        { key: "co.currentAddress.street", label: "Street address", type: "text", required: true, showIf: ownAddr },
+        { key: "co.currentAddress.city", label: "City", type: "text", required: true, showIf: ownAddr },
+        { key: "co.currentAddress.state", label: "State", type: "select", options: STATES, required: true, showIf: ownAddr },
+        { key: "co.currentAddress.zip", label: "ZIP code", type: "text", required: true, showIf: ownAddr },
+        { key: "co.currentAddress.housing", label: "Do they rent or own?", type: "select", options: ["Rents", "Owns", "Lives rent-free"], required: true, showIf: ownAddr },
+        { key: "co.currentAddress.monthlyRent", label: "Their monthly rent", type: "money", showIf: ownAddr, requiredIf: () => get("co.currentAddress.housing") === "Rents", help: "Required if they rent." },
+        { key: "co.currentAddress.yearsThere", label: "Years at this address", type: "number", required: true, showIf: ownAddr }
+      ] },
+    { id: "co-work", co: true, skip, title: "Applying with you: their work",
+      needFn: () => intro("their work"),
+      fields: [
+        { key: "co.employment.kind", label: "How do they work?", type: "select", options: ["Self-employed", "Employed by a company"], required: true },
+        { key: "co.employment.business", label: "Business or employer name", type: "text", required: true },
+        { key: "co.employment.role", label: "Their role", type: "text", required: true },
+        { key: "co.employment.ownership", label: "How much of the business they own", type: "text", showIf: () => get("co.employment.kind") !== "Employed by a company", requiredIf: () => get("co.employment.kind") === "Self-employed", help: "Required if they're self-employed. For example: 50 percent." },
+        { key: "co.employment.started", label: "When they started there", type: "date", required: true },
+        { key: "co.employment.businessAddress", label: "Business or employer address", type: "text", required: true },
+        { key: "co.employment.businessPhone", label: "Business or employer phone", type: "tel" }
+      ] },
+    { id: "co-assets", co: true, skip, title: "Applying with you: what they own", special: "assets" },
+    { id: "co-debts", co: true, skip, title: "Applying with you: what they owe", special: "debts" },
+    { id: "co-declarations", co: true, skip, title: "Applying with you: yes-or-no questions",
+      needFn: () => intro("the declarations" + info("declarations")) + `<p>Every one is <span class="req">required</span>.</p>`,
+      fields: [
+        { key: "co.declarations.willLiveInTheHome", label: "Will they live in this home as their main home?", type: "yesno", required: true },
+        { key: "co.declarations.ownedAHomeInLastThreeYears", label: "Have they owned a home in the last 3 years?", type: "yesno", required: true },
+        { key: "co.declarations.borrowingAnyOfTheDownPayment", label: "Are they borrowing any part of the down payment?", type: "yesno", required: true },
+        { key: "co.declarations.bankruptcyInLastSevenYears", label: "Have they declared bankruptcy in the last 7 years?", type: "yesno", required: true },
+        { key: "co.declarations.foreclosureInLastSevenYears", label: "Have they lost a home to foreclosure in the last 7 years?", type: "yesno", required: true },
+        { key: "co.declarations.partyToALawsuit", label: "Are they a party to a lawsuit that could cost them money?", type: "yesno", required: true },
+        { key: "co.declarations.coSignerOnAnotherDebt", label: "Have they co-signed for, or guaranteed, someone else's debt?", type: "yesno", required: true }
+      ] }
+  ];
+}
+const skipped = p => !!(p.skip && p.skip());
+const visiblePages = () => PAGES.filter(p => !skipped(p));
+const shown = f => !f.showIf || f.showIf();
+const owner = p => p.co ? app.co : app;
 const PAGES = [
   {
     id: "home", title: "First: what home are you after?",
@@ -267,7 +345,8 @@ const PAGES = [
       { key: "home.state", label: "Which state?", type: "select", options: STATES, required: true },
       { key: "home.priceGuess", label: "About what price?", type: "money", required: true, help: "A rough number is fine. You'll give me the exact price later." },
       { key: "home.occupancy", label: "How will you use it?", type: "select", options: OCCUPANCY, required: true, term: "primary" },
-      { key: "home.notes", label: "Anything else I should know?", type: "textarea", help: "Neighborhood, size, timing, buying with a partner: whatever's on your mind." }
+      { key: "hasCoBorrower", label: "Is someone else applying with you?", type: "yesno", help: "For example, a spouse or partner buying the home with you. If you say yes, I'll ask the same questions about them after yours. If it's just you, choose No or leave it blank." },
+      { key: "home.notes", label: "Anything else I should know?", type: "textarea", help: "Neighborhood, size, timing: whatever's on your mind." }
     ]
   },
   { id: "choose", title: "How do you want to fill in the rest?", special: "choose" },
@@ -341,6 +420,7 @@ const PAGES = [
       { key: "declarations.coSignerOnAnotherDebt", label: "Have you co-signed for, or guaranteed, someone else's debt?", type: "yesno", required: true }
     ]
   },
+  ...coPages(),
   { id: "check", title: "The check", special: "check" },
   { id: "done", title: "You're done", special: "done" }
 ];
@@ -360,13 +440,15 @@ function fieldHTML(f) {
     const opts = [...f.options];
     if (!empty(v) && !opts.includes(v)) opts.push(v); // keep a value from a file even if it isn't one of the choices
     input = `<select id="${id}" data-key="${f.key}"><option value="">Choose one</option>${opts.map(o => `<option${o === v ? " selected" : ""}>${o}</option>`).join("")}</select>`;
+  } else if (f.type === "check") {
+    return `<div class="field" data-field="${f.key}"><label><input type="checkbox" id="${id}" data-key="${f.key}" data-check="1"${v ? " checked" : ""}> ${f.label}</label>${help}</div>`;
   } else if (f.type === "textarea") {
     input = `<textarea id="${id}" data-key="${f.key}">${esc(v)}</textarea>`;
   } else if (f.type === "money") {
     input = `<div class="money"><span>$</span><input id="${id}" type="number" min="0" step="1" data-key="${f.key}" data-num="1" value="${esc(v)}"></div>`;
   } else if (f.type === "yesno") {
     const name = id;
-    return `<div class="field" data-field="${f.key}"><span class="label" id="${id}-l">${f.label} <span class="req">required</span></span>
+    return `<div class="field" data-field="${f.key}"><span class="label" id="${id}-l">${f.label} ${tag}</span>${help}
       <div class="radios" role="radiogroup" aria-labelledby="${id}-l">
         <label><input type="radio" name="${name}" data-key="${f.key}" data-bool="1" value="true"${v === true ? " checked" : ""}> Yes</label>
         <label><input type="radio" name="${name}" data-key="${f.key}" data-bool="1" value="false"${v === false ? " checked" : ""}> No</label>
@@ -416,30 +498,31 @@ function calcLine() {
 }
 
 // --- Drawing a page -------------------------------------------------
-function render() {
+function render(stay) {
   const page = PAGES[at];
   const screen = document.getElementById("screen");
   // Progress: count the pages after the choice as the numbered steps.
-  const total = PAGES.length;
+  const vis = visiblePages(), total = vis.length, n = vis.indexOf(page) + 1;
   document.getElementById("progress").innerHTML =
-    `Page ${at + 1} of ${total}: <b>${page.title}</b><div class="bar"><div class="fill" style="width:${Math.round(((at + 1) / total) * 100)}%"></div></div>`;
+    `Page ${n} of ${total}: <b>${page.title}</b><div class="bar"><div class="fill" style="width:${Math.round((n / total) * 100)}%"></div></div>`;
 
   let body = `<h2>${page.title}</h2>`;
   if (page.special === "choose") body += chooseHTML();
   else if (page.special === "income") body += incomeHTML();
-  else if (page.special === "assets") body += assetsHTML();
-  else if (page.special === "debts") body += debtsHTML();
+  else if (page.special === "assets") body += assetsHTML(page);
+  else if (page.special === "debts") body += debtsHTML(page);
   else if (page.special === "check") body += checkHTML();
   else if (page.special === "done") body += doneHTML();
   else {
-    if (loadedFrom && at > pageIndex("choose")) body += `<p class="ok loaded">Filled in from <b>${esc(loadedFrom)}</b>. Look each answer over and fix anything that's wrong.</p>`;
-    body += `<div class="need">${page.need}</div>` + page.fields.map(fieldHTML).join("");
+    if (loadedFrom && at > pageIndex("choose") && (!page.co || loadedCo)) body += `<p class="ok loaded">Filled in from <b>${esc(loadedFrom)}</b>. Look each answer over and fix anything that's wrong.</p>`;
+    body += `<div class="need">${page.needFn ? page.needFn() : page.need}</div>` + page.fields.filter(shown).map(fieldHTML).join("");
     if (page.id === "property") body = body.replace(/(<div class="field" data-field="loanAndProperty.downPaymentFrom">)/, `<p class="calc" id="calc"></p>$1`);
   }
   body += navHTML(page);
   screen.innerHTML = body;
   wire();
   refreshWarnings();
+  if (stay) { const k = document.querySelector(`[data-key="${stay}"]`); if (k) k.focus({ preventScroll: true }); return; } // redraw in place
   window.scrollTo(0, 0);
   const first = screen.querySelector("h2"); if (first) { first.tabIndex = -1; first.focus({ preventScroll: true }); }
 }
@@ -492,6 +575,17 @@ function loadFile(file) {
       if (data[part] && typeof data[part] === "object") for (const k of Object.keys(fresh[part])) if (k in data[part]) fresh[part][k] = data[part][k];
     if (Array.isArray(data.assets)) fresh.assets = data.assets.map(a => ({ what: a.what ?? "", balance: a.balance ?? "" }));
     if (Array.isArray(data.debts)) { fresh.debts = data.debts.map(d => ({ what: d.what ?? "", balance: d.balance ?? "", payment: d.payment ?? "" })); fresh.noDebts = data.debts.length === 0; }
+    if (data.coBorrower && typeof data.coBorrower === "object") {
+      const c = data.coBorrower;
+      for (const part of ["borrower", "currentAddress", "employment", "declarations"])
+        if (c[part] && typeof c[part] === "object") for (const k of Object.keys(fresh.co[part])) if (k in c[part]) fresh.co[part][k] = c[part][k];
+      if (Array.isArray(c.assets)) fresh.co.assets = c.assets.map(a => ({ what: a.what ?? "", balance: a.balance ?? "" }));
+      if (Array.isArray(c.debts)) { fresh.co.debts = c.debts.map(d => ({ what: d.what ?? "", balance: d.balance ?? "", payment: d.payment ?? "" })); fresh.co.noDebts = c.debts.length === 0; }
+      fresh.co.sameAddress = !!c.sameAddress;
+      fresh.hasCoBorrower = true;
+    } else fresh.hasCoBorrower = app.hasCoBorrower; // keep their answer from the first page
+    if (!data.coBorrower) fresh.co = app.co; // keep anything they typed for the co-borrower
+    loadedCo = !!data.coBorrower;
     app = fresh;
     loadedFrom = file.name;
     at = pageIndex("about");
@@ -507,50 +601,59 @@ function incomeHTML() {
   return `<div class="placeholder">
       <p><b>This part comes back next.</b></p>
       <p>For my loan, I don't ask you to type in what you earn. I work it out from your last 12 months of business bank statements. That part of the application isn't built yet, so there's nothing to fill in here today.</p>
+      ${hasCo() ? `<p>The same goes for <b>${esc(coName())}</b>, the person applying with you: their income comes in that next part too.</p>` : ""}
       <p>Nothing on this page is required right now. Press Next to keep going.</p>
     </div>`;
 }
 
 // --- Assets and debts: lists you can add to -------------------------
-function assetsHTML() {
-  const rows = app.assets.map((a, i) => `<tr>
-      <td><input type="text" data-list="assets" data-i="${i}" data-k="what" value="${esc(a.what)}" aria-label="Account ${i + 1}: what it is"></td>
-      <td><div class="money"><span>$</span><input type="number" min="0" data-list="assets" data-i="${i}" data-k="balance" value="${esc(a.balance)}" aria-label="Account ${i + 1}: balance"></div></td>
-      <td><button class="btn remove" data-remove="assets" data-i="${i}" aria-label="Remove account ${i + 1}">Remove</button></td></tr>`).join("");
-  return (loadedFrom ? `<p class="ok loaded">Filled in from <b>${esc(loadedFrom)}</b>. Look each line over and fix anything that's wrong.</p>` : "") +
+function assetsHTML(page) {
+  const o = owner(page), who = page.co ? "co" : "";
+  const rows = o.assets.map((a, i) => `<tr>
+      <td><input type="text" data-owner="${who}" data-list="assets" data-i="${i}" data-k="what" value="${esc(a.what)}" aria-label="Account ${i + 1}: what it is"></td>
+      <td><div class="money"><span>$</span><input type="number" min="0" data-owner="${who}" data-list="assets" data-i="${i}" data-k="balance" value="${esc(a.balance)}" aria-label="Account ${i + 1}: balance"></div></td>
+      <td><button class="btn remove" data-owner="${who}" data-remove="assets" data-i="${i}" aria-label="Remove account ${i + 1}">Remove</button></td></tr>`).join("");
+  return (loadedFrom && (!page.co || loadedCo) ? `<p class="ok loaded">Filled in from <b>${esc(loadedFrom)}</b>. Look each line over and fix anything that's wrong.</p>` : "") +
+    (page.co ? `<div class="need"><p>Now the accounts of <b>${esc(coName())}</b>, the person applying with you: bank accounts, savings, and retirement accounts, with what's in each today. Leave out any account you already listed as yours.</p>
+     <p><span class="req">Required:</span> At least one account, with a name and a balance on every line.</p></div>` :
     `<div class="need"><p>Your bank accounts, savings, and retirement accounts, with what's in each today. It shows me where your down payment comes from, and what you'll have left after closing (your ${"reserves"}${info("reserves")}).</p>
-     <p><span class="req">Required:</span> At least one account, with a name and a balance on every line.</p></div>
-    <table class="rows"><thead><tr><th>What it is (e.g. "Personal savings ...1187")</th><th>Balance</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="3"><i>No accounts yet.</i></td></tr>`}</tbody></table>
-    <button class="btn small next" data-add="assets">+ Add an account</button>`;
+     <p><span class="req">Required:</span> At least one account, with a name and a balance on every line.</p></div>`) +
+    `<table class="rows"><thead><tr><th>What it is (e.g. "Personal savings ...1187")</th><th>Balance</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="3"><i>No accounts yet.</i></td></tr>`}</tbody></table>
+    <button class="btn small next" data-owner="${who}" data-add="assets">+ Add an account</button>`;
 }
-function debtsHTML() {
-  const rows = app.debts.map((d, i) => `<tr>
-      <td><input type="text" data-list="debts" data-i="${i}" data-k="what" value="${esc(d.what)}" aria-label="Debt ${i + 1}: what it is"></td>
-      <td><div class="money"><span>$</span><input type="number" min="0" data-list="debts" data-i="${i}" data-k="balance" value="${esc(d.balance)}" aria-label="Debt ${i + 1}: balance"></div></td>
-      <td><div class="money"><span>$</span><input type="number" min="0" data-list="debts" data-i="${i}" data-k="payment" value="${esc(d.payment)}" aria-label="Debt ${i + 1}: monthly payment"></div></td>
-      <td><button class="btn remove" data-remove="debts" data-i="${i}" aria-label="Remove debt ${i + 1}">Remove</button></td></tr>`).join("");
-  return (loadedFrom ? `<p class="ok loaded">Filled in from <b>${esc(loadedFrom)}</b>. Look each line over and fix anything that's wrong.</p>` : "") +
+function debtsHTML(page) {
+  const o = owner(page), who = page.co ? "co" : "";
+  const rows = o.debts.map((d, i) => `<tr>
+      <td><input type="text" data-owner="${who}" data-list="debts" data-i="${i}" data-k="what" value="${esc(d.what)}" aria-label="Debt ${i + 1}: what it is"></td>
+      <td><div class="money"><span>$</span><input type="number" min="0" data-owner="${who}" data-list="debts" data-i="${i}" data-k="balance" value="${esc(d.balance)}" aria-label="Debt ${i + 1}: balance"></div></td>
+      <td><div class="money"><span>$</span><input type="number" min="0" data-owner="${who}" data-list="debts" data-i="${i}" data-k="payment" value="${esc(d.payment)}" aria-label="Debt ${i + 1}: monthly payment"></div></td>
+      <td><button class="btn remove" data-owner="${who}" data-remove="debts" data-i="${i}" aria-label="Remove debt ${i + 1}">Remove</button></td></tr>`).join("");
+  return (loadedFrom && (!page.co || loadedCo) ? `<p class="ok loaded">Filled in from <b>${esc(loadedFrom)}</b>. Look each line over and fix anything that's wrong.</p>` : "") +
+    (page.co ? `<div class="need"><p>Now every loan and card that <b>${esc(coName())}</b> pays on. Leave out any debt you already listed as yours.</p>
+     <p><span class="req">Required:</span> List each debt with all three boxes filled in, or tick "They don't owe anything."</p></div>` :
     `<div class="need"><p>Every loan and card you pay on: car loans, student loans, credit cards, and the like. I need what you still owe and what you pay each month.</p>
-     <p><span class="req">Required:</span> List each debt with all three boxes filled in, or tick "I don't owe anything."</p></div>
-    <p><label><input type="checkbox" id="nodebts"${app.noDebts ? " checked" : ""}> I don't owe anything.</label></p>
-    <div id="debt-rows"${app.noDebts ? " hidden" : ""}>
+     <p><span class="req">Required:</span> List each debt with all three boxes filled in, or tick "I don't owe anything."</p></div>`) +
+    `<p><label><input type="checkbox" id="nodebts" data-owner="${who}"${o.noDebts ? " checked" : ""}> ${page.co ? "They don't" : "I don't"} owe anything.</label></p>
+    <div id="debt-rows"${o.noDebts ? " hidden" : ""}>
     <table class="rows"><thead><tr><th>What it is</th><th>Still owed</th><th>Monthly payment</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="4"><i>No debts listed yet.</i></td></tr>`}</tbody></table>
-    <button class="btn small next" data-add="debts">+ Add a debt</button></div>`;
+    <button class="btn small next" data-owner="${who}" data-add="debts">+ Add a debt</button></div>`;
 }
 
 // --- The big check --------------------------------------------------
 function missing() {
   const out = [];
-  for (const p of PAGES) {
-    if (p.fields) for (const f of p.fields) if (isRequired(f) && empty(get(f.key))) out.push({ page: p.id, what: f.label });
+  for (const p of visiblePages()) {
+    const o = owner(p);
+    if (p.fields) for (const f of p.fields) if (shown(f) && isRequired(f) && empty(get(f.key))) out.push({ page: p.id, what: f.label });
+    if (p.id === "co-about" && !empty(app.co.borrower.email) && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(app.co.borrower.email)) out.push({ page: "co-about", what: "Email (it doesn't look like an email address)" });
     if (p.id === "about" && !empty(app.borrower.email) && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(app.borrower.email)) out.push({ page: "about", what: "Email (it doesn't look like an email address)" });
-    if (p.id === "assets") {
-      if (app.assets.length === 0) out.push({ page: "assets", what: "At least one account" });
-      app.assets.forEach((a, i) => { if (empty(a.what) || empty(a.balance)) out.push({ page: "assets", what: `Account ${i + 1}: ${empty(a.what) ? "what it is" : ""}${empty(a.what) && empty(a.balance) ? " and " : ""}${empty(a.balance) ? "balance" : ""}` }); });
+    if (p.special === "assets") {
+      if (o.assets.length === 0) out.push({ page: p.id, what: "At least one account" });
+      o.assets.forEach((a, i) => { if (empty(a.what) || empty(a.balance)) out.push({ page: p.id, what: `Account ${i + 1}: ${empty(a.what) ? "what it is" : ""}${empty(a.what) && empty(a.balance) ? " and " : ""}${empty(a.balance) ? "balance" : ""}` }); });
     }
-    if (p.id === "debts" && !app.noDebts) {
-      if (app.debts.length === 0) out.push({ page: "debts", what: "Your debts, or tick \"I don't owe anything\"" });
-      app.debts.forEach((d, i) => { const gaps = ["what", "balance", "payment"].filter(k => empty(d[k])); if (gaps.length) out.push({ page: "debts", what: `Debt ${i + 1}: ${gaps.map(g => ({ what: "what it is", balance: "still owed", payment: "monthly payment" })[g]).join(", ")}` }); });
+    if (p.special === "debts" && !o.noDebts) {
+      if (o.debts.length === 0) out.push({ page: p.id, what: p.co ? "Their debts, or tick \"They don't owe anything\"" : "Your debts, or tick \"I don't owe anything\"" });
+      o.debts.forEach((d, i) => { const gaps = ["what", "balance", "payment"].filter(k => empty(d[k])); if (gaps.length) out.push({ page: p.id, what: `Debt ${i + 1}: ${gaps.map(g => ({ what: "what it is", balance: "still owed", payment: "monthly payment" })[g]).join(", ")}` }); });
     }
   }
   return out;
@@ -575,12 +678,12 @@ function checkHTML() {
 }
 function summaryHTML() {
   const yn = v => v === true ? "Yes" : v === false ? "No" : "";
-  const show = (f, v) => f.type === "money" ? money(v) : f.type === "yesno" ? yn(v) : esc(v);
-  return PAGES.filter(p => p.fields || p.id === "assets" || p.id === "debts").map(p => {
-    let rows;
-    if (p.fields) rows = p.fields.map(f => `<tr><td>${f.label}</td><td>${show(f, get(f.key)) || "<i>blank</i>"}</td></tr>`).join("");
-    else if (p.id === "assets") rows = app.assets.map(a => `<tr><td>${esc(a.what) || "<i>blank</i>"}</td><td>${money(a.balance) || "<i>blank</i>"}</td></tr>`).join("") || `<tr><td colspan="2"><i>None listed</i></td></tr>`;
-    else rows = app.noDebts ? `<tr><td colspan="2">I don't owe anything.</td></tr>` : app.debts.map(d => `<tr><td>${esc(d.what) || "<i>blank</i>"}</td><td>${money(d.balance) || "<i>blank</i>"} owed, ${money(d.payment) || "<i>blank</i>"} a month</td></tr>`).join("") || `<tr><td colspan="2"><i>None listed</i></td></tr>`;
+  const show = (f, v) => f.type === "money" ? money(v) : f.type === "yesno" ? yn(v) : f.type === "check" ? (v ? "Yes" : "No") : esc(v);
+  return visiblePages().filter(p => p.fields || p.special === "assets" || p.special === "debts").map(p => {
+    let rows; const o = owner(p);
+    if (p.fields) rows = p.fields.filter(shown).map(f => `<tr><td>${f.label}</td><td>${show(f, get(f.key)) || (f.key === "hasCoBorrower" ? "No (left blank)" : "<i>blank</i>")}</td></tr>`).join("");
+    else if (p.special === "assets") rows = o.assets.map(a => `<tr><td>${esc(a.what) || "<i>blank</i>"}</td><td>${money(a.balance) || "<i>blank</i>"}</td></tr>`).join("") || `<tr><td colspan="2"><i>None listed</i></td></tr>`;
+    else rows = o.noDebts ? `<tr><td colspan="2">${p.co ? "They don't" : "I don't"} owe anything.</td></tr>` : o.debts.map(d => `<tr><td>${esc(d.what) || "<i>blank</i>"}</td><td>${money(d.balance) || "<i>blank</i>"} owed, ${money(d.payment) || "<i>blank</i>"} a month</td></tr>`).join("") || `<tr><td colspan="2"><i>None listed</i></td></tr>`;
     return `<div class="summary-page"><h3>${p.title} <button class="btn link" data-jump="${p.id}">Change</button></h3><table class="summary">${rows}</table></div>`;
   }).join("");
 }
@@ -588,7 +691,8 @@ function summaryHTML() {
 // --- The end: status, what happens next, how to reach me ------------
 function doneHTML() {
   const first = (app.borrower.name || "").split(" ")[0];
-  return `<p class="ok"><b>Status: your application is filled in and complete${first ? `, ${esc(first)}` : ""}.</b> Every required answer is in. The only part still to come is your income, from your bank statements.</p>
+  const both = hasCo() ? ` for you and ${esc(coName())}` : "";
+  return `<p class="ok"><b>Status: your application is filled in and complete${first ? `, ${esc(first)}` : ""}.</b> Every required answer is in${both}. The only part still to come is income, from bank statements.</p>
     <p><button class="btn small next" id="save">Save a copy of my answers</button> <span class="opt">Downloads them as a file you can keep or load again later.</span></p>
 
     <h3 style="color:var(--charcoal);margin:22px 0 6px">What happens next</h3>
@@ -598,7 +702,7 @@ function doneHTML() {
       <li><b>You get your Loan Estimate${info("le")}.</b> <span class="when">Within 3 business days</span><br>
         Three pages: your rate, your payment, and your costs. The 3-day clock starts once I have six things:
         <ul class="points">
-          <li>Your name. <i>You gave me this.</i></li>
+          <li>Your name${hasCo() ? ", and theirs" : ""}. <i>You gave me this.</i></li>
           <li>The home's address. <i>${empty(app.loanAndProperty.address) ? "Still needed: you left it blank." : "You gave me this."}</i></li>
           <li>An estimate of the home's value. <i>Your price covers this.</i></li>
           <li>The loan amount you want. <i>You gave me this.</i></li>
@@ -643,6 +747,8 @@ function saveCopy() {
     income: { how: "Worked out from 12 months of business bank statements. Not yet done." },
     assets: app.assets, debts: app.noDebts ? [] : app.debts, loanAndProperty: app.loanAndProperty, declarations: app.declarations
   };
+  if (hasCo()) out.coBorrower = { borrower: app.co.borrower, sameAddress: app.co.sameAddress, currentAddress: app.co.sameAddress ? app.currentAddress : app.co.currentAddress,
+    employment: app.co.employment, assets: app.co.assets, debts: app.co.noDebts ? [] : app.co.debts, declarations: app.co.declarations };
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
   a.download = "my-application.json";
@@ -652,14 +758,15 @@ function saveCopy() {
 
 // --- Wiring ---------------------------------------------------------
 function go(where) {
-  if (where === "back") at = Math.max(0, at - 1);
+  const step = dir => { let i = at + dir; while (i > 0 && i < PAGES.length - 1 && skipped(PAGES[i])) i += dir; return Math.max(0, Math.min(PAGES.length - 1, i)); };
+  if (where === "back") at = step(-1);
   else if (where === "next") {
     // Starting the details from the first page: the "home" answers seed the property page.
     if (PAGES[at].id === "home") {
       if (empty(app.loanAndProperty.kind)) app.loanAndProperty.kind = app.home.kind;
       if (empty(app.loanAndProperty.occupancy)) app.loanAndProperty.occupancy = app.home.occupancy;
     }
-    at = Math.min(PAGES.length - 1, at + 1);
+    at = step(1);
   }
   else if (where === "manual") { at = pageIndex("about"); }
   else if (where === "check") { fromCheck = false; at = pageIndex("check"); }
@@ -670,27 +777,30 @@ function go(where) {
 function wire() {
   const s = document.getElementById("screen");
   s.querySelectorAll("[data-key]").forEach(el => {
-    const ev = el.tagName === "SELECT" || el.type === "radio" || el.type === "date" ? "change" : "input";
+    const ev = el.tagName === "SELECT" || el.type === "radio" || el.type === "date" || el.type === "checkbox" ? "change" : "input";
     el.addEventListener(ev, () => {
       let v = el.value;
+      if (el.dataset.check) { set(el.dataset.key, el.checked); return render(el.dataset.key); } // shows or hides the boxes it controls
       if (el.dataset.bool) v = el.value === "true";
       else if (el.dataset.num) v = v === "" ? "" : Number(v);
       set(el.dataset.key, v);
+      // A choice can show or hide other boxes on the page (like "how much they own"): redraw for it.
+      if (ev === "change" && el.type !== "date" && (PAGES[at].fields || []).some(f => f.showIf)) return render(el.dataset.key);
       refreshWarnings();
     });
   });
   s.querySelectorAll("[data-list]").forEach(el => el.addEventListener("input", () => {
     const v = el.type === "number" ? (el.value === "" ? "" : Number(el.value)) : el.value;
-    app[el.dataset.list][+el.dataset.i][el.dataset.k] = v;
+    (el.dataset.owner === "co" ? app.co : app)[el.dataset.list][+el.dataset.i][el.dataset.k] = v;
   }));
   s.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => {
-    app[b.dataset.add].push(b.dataset.add === "assets" ? { what: "", balance: "" } : { what: "", balance: "", payment: "" });
+    (b.dataset.owner === "co" ? app.co : app)[b.dataset.add].push(b.dataset.add === "assets" ? { what: "", balance: "" } : { what: "", balance: "", payment: "" });
     render();
     const ins = s.querySelectorAll(`[data-list="${b.dataset.add}"][data-k="what"]`); if (ins.length) ins[ins.length - 1].focus();
   }));
-  s.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => { app[b.dataset.remove].splice(+b.dataset.i, 1); render(); }));
+  s.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => { (b.dataset.owner === "co" ? app.co : app)[b.dataset.remove].splice(+b.dataset.i, 1); render(); }));
   const nd = document.getElementById("nodebts");
-  if (nd) nd.addEventListener("change", () => { app.noDebts = nd.checked; document.getElementById("debt-rows").hidden = nd.checked; });
+  if (nd) nd.addEventListener("change", () => { (nd.dataset.owner === "co" ? app.co : app).noDebts = nd.checked; document.getElementById("debt-rows").hidden = nd.checked; });
   s.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
   s.querySelectorAll("[data-jump]").forEach(b => b.addEventListener("click", () => { fromCheck = true; at = pageIndex(b.dataset.jump); render(); }));
   const pick = document.getElementById("pick"), file = document.getElementById("file");
