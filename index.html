@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FF8651">
+<title>Jeremy's Home Loans</title>
+<link rel="icon" type="image/png" href="logos/jeremy-logo-sml.png">
+<style>
+  :root {
+    --orange: #FF8651;
+    --blue: #1B5E8F;
+    --cyan: #3CC49E;
+    --maroon: #A62729;
+    --grey: #5A5E61;
+    --charcoal: #2E3133;
+    --cream: #F0EFCB;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--grey);
+    font-family: "Times New Roman", Times, serif;
+    font-size: 19px;
+    line-height: 1.5;
+  }
+  a { color: var(--blue); }
+  ::selection { background: var(--cyan); color: var(--charcoal); }
+
+  .page { max-width: 760px; margin: 0 auto; padding: 24px 20px 0; }
+
+  header { text-align: center; }
+  header img {
+    display: block;
+    margin: 0 auto;
+    width: 500px;
+    max-width: 100%;
+    height: auto;          /* keeps the logo's own proportions */
+  }
+  header h1 {
+    margin: 4px 0 6px;
+    font-size: 1.6rem;
+    font-weight: normal;
+    font-style: italic;
+    color: var(--charcoal);
+  }
+  .intro {
+    max-width: 600px;
+    margin: 0 auto 28px;
+    text-align: center;
+  }
+
+  /* The big block: old-internet box */
+  .plan {
+    background: #fffef4;
+    border: 3px double var(--grey);
+    padding: 24px 28px 8px;
+  }
+  .plan h2 {
+    margin: 0 0 4px;
+    font-size: 1.5rem;
+    color: var(--charcoal);
+    text-align: center;
+  }
+  .plan .sub {
+    text-align: center;
+    margin: 0 0 18px;
+    font-style: italic;
+  }
+  .plan hr {
+    border: 0;
+    border-top: 1px dashed var(--grey);
+    margin: 0 0 8px;
+  }
+  ol.steps { list-style: none; padding: 0; margin: 0; counter-reset: step; }
+  ol.steps > li {
+    counter-increment: step;
+    position: relative;
+    padding: 14px 0 14px 54px;
+    border-bottom: 1px dashed #b9b8a0;
+  }
+  ol.steps > li:last-child { border-bottom: 0; }
+  ol.steps > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0; top: 14px;
+    width: 38px; height: 38px;
+    border: 2px solid var(--orange);
+    border-radius: 50%;
+    text-align: center;
+    line-height: 34px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--charcoal);
+    background: var(--cream);
+  }
+  .steps h3 { margin: 0 0 4px; font-size: 1.15rem; color: var(--charcoal); }
+  .steps p { margin: 0 0 6px; }
+  .bring { font-size: 0.95rem; }
+  .bring b { color: var(--charcoal); }
+
+  .note {
+    margin: 10px 0 16px;
+    padding: 10px 14px;
+    border-left: 4px solid var(--orange);
+    background: var(--cream);
+  }
+
+  /* The (i) "what's this?" helper */
+  .term { white-space: nowrap; }
+  .info {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 0.7rem;
+    font-style: italic;
+    font-weight: bold;
+    color: var(--blue);
+    background: transparent;
+    border: 1px solid var(--blue);
+    border-radius: 50%;
+    width: 1.35em; height: 1.35em;
+    line-height: 1.15em;
+    padding: 0;
+    margin-left: 2px;
+    vertical-align: super;
+    cursor: help;
+  }
+  .info:hover, .info:focus { background: var(--blue); color: #fff; outline: none; }
+  .explain {
+    display: block;
+    margin: 6px 0 8px;
+    padding: 8px 12px;
+    font-size: 0.92rem;
+    background: #e6f1f8;
+    border: 1px solid var(--blue);
+    color: var(--charcoal);
+  }
+  .explain[hidden] { display: none; }
+  .explain b { color: var(--blue); }
+
+  .cta { text-align: center; margin: 30px 0 10px; }
+  .cta a {
+    display: inline-block;
+    padding: 12px 28px;
+    background: var(--cyan);
+    color: var(--charcoal);
+    font-size: 1.2rem;
+    font-weight: bold;
+    text-decoration: none;
+    border: 2px outset #7fdcc1;
+  }
+  .cta a:hover, .cta a:focus { border-style: inset; }
+  .cta small { display: block; margin-top: 8px; }
+
+  footer {
+    margin-top: 40px;
+    padding: 16px 0 24px;
+    border-top: 1px solid var(--grey);
+    text-align: center;
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 560px) {
+    html, body { font-size: 17px; }
+    .plan { padding: 18px 16px 4px; }
+    ol.steps > li { padding-left: 46px; }
+    ol.steps > li::before { width: 32px; height: 32px; line-height: 28px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <img src="logos/jeremy-logo.png" alt="Jeremy's Home Loans" width="500" height="300">
+    <h1>Here's the plan - home loans, paperwork, and explanations.</h1>
+  </header>
+
+  <p class="intro">
+    I'm Jeremy. I make home loans for people who work for themselves.
+    Getting one isn't quick, and I won't pretend it is. But it isn't a mystery either.
+    Here's the whole thing, start to finish, in about five minutes.
+  </p>
+
+  <main class="plan" aria-labelledby="plan-title">
+    <h2 id="plan-title">The skinny: how your home loan goes</h2>
+    <p class="sub">Six steps. What happens, and what you bring.</p>
+    <hr>
+
+    <ol class="steps">
+      <li>
+        <h3>See if you fit</h3>
+        <p>
+          Before anything else, I'll tell you straight whether my loan works for you. I make one kind:
+          a <span class="term">bank statement loan<button class="info" data-term="bsl" type="button" title="click this to explain this" aria-label="What's a bank statement loan?">i</button></span>
+          for a self-employed person buying a home they'll live in. To qualify you'll need:
+          the same business for at least 2 years, a
+          <span class="term">credit score<button class="info" data-term="credit" type="button" title="click this to explain this" aria-label="What's a credit score?">i</button></span>
+          of at least 660, and no missed rent or mortgage payments in the last 12 months.
+        </p>
+        <p class="bring"><b>You bring:</b> a rough idea of the price you want to pay and how much you can put down.</p>
+      </li>
+
+      <li>
+        <h3>Apply</h3>
+        <p>
+          You fill in the application, called
+          <span class="term">Form 1003<button class="info" data-term="1003" type="button" title="click this to explain this" aria-label="What's Form 1003?">i</button></span>:
+          who you are, what you earn, what you own, what you owe, and the home. Within 3 business days
+          you get a
+          <span class="term">Loan Estimate<button class="info" data-term="le" type="button" title="click this to explain this" aria-label="What's a Loan Estimate?">i</button></span>:
+          your rate, your payment, and your costs, on three pages. If you like the rate, you can
+          <span class="term">lock it<button class="info" data-term="lock" type="button" title="click this to explain this" aria-label="What's a rate lock?">i</button></span>.
+        </p>
+        <p class="bring"><b>You bring:</b> your details, the home's address, its price, and how much you want to borrow.</p>
+      </li>
+
+      <li>
+        <h3>Hand over the paperwork</h3>
+        <p>
+          This is the big one. Your tax returns probably don't show what you really earn, so I don't use them.
+          I use your last 12 months of business bank statements: I add up the deposits, take out the cost of
+          running your business, and what's left, per month, is your income for the loan. I also order an
+          <span class="term">appraisal<button class="info" data-term="appraisal" type="button" title="click this to explain this" aria-label="What's an appraisal?">i</button></span>
+          and a
+          <span class="term">title<button class="info" data-term="title" type="button" title="click this to explain this" aria-label="What's title?">i</button></span>
+          search on the home.
+        </p>
+        <p class="bring"><b>You bring:</b> 12 months of business bank statements, proof you've run the business for 2 years
+          (like a business license or a letter from your accountant), statements showing your savings, and proof of homeowner's insurance.
+          Be ready to explain any big deposit that isn't from your business.</p>
+      </li>
+
+      <li>
+        <h3>Get a decision</h3>
+        <p>
+          An <span class="term">underwriter<button class="info" data-term="uw" type="button" title="click this to explain this" aria-label="What's an underwriter?">i</button></span>
+          checks three things. Have you paid debts back before? Can you afford the payment
+          (<span class="term">DTI<button class="info" data-term="dti" type="button" title="click this to explain this" aria-label="What's DTI?">i</button></span>)?
+          Is the home worth enough
+          (<span class="term">LTV<button class="info" data-term="ltv" type="button" title="click this to explain this" aria-label="What's LTV?">i</button></span>)?
+          You'll hear yes, yes with
+          <span class="term">conditions<button class="info" data-term="cond" type="button" title="click this to explain this" aria-label="What are conditions?">i</button></span>,
+          on hold, or no. If it's no, I'll tell you exactly which rule you missed.
+        </p>
+        <p class="bring"><b>You bring:</b> anything on the conditions list, as fast as you can.</p>
+      </li>
+
+      <li>
+        <h3>Close</h3>
+        <p>
+          At least 3 business days before closing you get the
+          <span class="term">Closing Disclosure<button class="info" data-term="cd" type="button" title="click this to explain this" aria-label="What's a Closing Disclosure?">i</button></span>:
+          the final numbers. Check them against your Loan Estimate. At closing you sign the
+          <span class="term">note<button class="info" data-term="note" type="button" title="click this to explain this" aria-label="What's the note?">i</button></span>
+          and the
+          <span class="term">deed of trust<button class="info" data-term="deed" type="button" title="click this to explain this" aria-label="What's a deed of trust?">i</button></span>,
+          the money goes to the seller, and you get the keys.
+        </p>
+        <p class="bring"><b>You bring:</b> your down payment and closing costs.</p>
+      </li>
+
+      <li>
+        <h3>Pay it back</h3>
+        <p>
+          You make one payment a month for 30 years, at a fixed rate. It covers the loan, the interest, and usually your taxes and insurance through
+          <span class="term">escrow<button class="info" data-term="escrow" type="button" title="click this to explain this" aria-label="What's escrow?">i</button></span>.
+          If money gets tight, call your
+          <span class="term">servicer<button class="info" data-term="servicer" type="button" title="click this to explain this" aria-label="What's a servicer?">i</button></span>
+          early. They have to work with you, and there are options before it gets serious.
+        </p>
+        <p class="bring"><b>You bring:</b> the payment, on time, every month.</p>
+      </li>
+    </ol>
+
+    <p class="note">
+      <b>Buying with a partner?</b> Same six steps. You go through them together, and I'll tell you up front
+      what each of you needs to bring.
+    </p>
+  </main>
+
+  <div class="cta">
+    <a href="roadmap.html">See the full roadmap &rarr;</a>
+    <small>Every step in detail: the paperwork, the timeline, and what to expect.</small>
+  </div>
+
+  <footer>
+    &copy; 2026 Jeremy's Home Loans. All rights reserved.
+  </footer>
+</div>
+
+<script>
+  // Plain-language explanations, from knowledge/glossary.md.
+  const EXPLAIN = {
+    bsl: ["Bank statement loan", "A home loan that works out a self-employed person's income from the deposits in their bank statements, instead of from tax returns."],
+    credit: ["Credit score", "A number from your credit report that says how reliably you've paid back what you've borrowed."],
+    "1003": ["Form 1003", "The standard home loan application, used by lenders across the country. Its full name is the Uniform Residential Loan Application."],
+    le: ["Loan Estimate", "Your loan's terms and costs on three pages. The lender owes it to you within three business days of your applying."],
+    lock: ["Rate lock", "A promise to hold your interest rate for a set number of days, so it can't go up while your loan is being worked on."],
+    appraisal: ["Appraisal", "An independent opinion of what the home is worth, based on what similar homes nearby sold for."],
+    title: ["Title", "Who legally owns a property, and who else has a claim on it. The title search makes sure the seller can actually sell it to you."],
+    uw: ["Underwriter", "The person who decides whether the loan is made, by the lender's written rules."],
+    dti: ["DTI (debt to income)", "Your monthly debts, including the new house payment, divided by your monthly income."],
+    ltv: ["LTV (loan to value)", "How much you borrow divided by what the home is worth. The bigger your down payment, the lower it is."],
+    cond: ["Conditions", "The things the underwriter still needs before your loan can close. Once they're all in, you're \"clear to close.\""],
+    cd: ["Closing Disclosure", "The final terms and costs of your loan, given to you at least three business days before closing."],
+    note: ["Note", "Your signed promise to repay: the amount, the rate, and the term."],
+    deed: ["Deed of trust", "The document that gives the lender a claim on the home until the note is paid. In some states it's called a mortgage."],
+    escrow: ["Escrow", "Money collected with each monthly payment to pay your property taxes and insurance for you."],
+    servicer: ["Servicer", "The company that collects your payments and works with you after closing."]
+  };
+
+  document.querySelectorAll(".info").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const host = btn.closest("p");
+      const id = "explain-" + btn.dataset.term;
+      let box = document.getElementById(id);
+      if (!box) {
+        const [word, text] = EXPLAIN[btn.dataset.term];
+        box = document.createElement("span");
+        box.className = "explain";
+        box.id = id;
+        box.innerHTML = "<b>" + word + ":</b> " + text;
+        host.after(box);
+        btn.setAttribute("aria-controls", id);
+        btn.setAttribute("aria-expanded", "true");
+        return;
+      }
+      box.hidden = !box.hidden;
+      btn.setAttribute("aria-expanded", String(!box.hidden));
+    });
+  });
+</script>
+</body>
+</html>
