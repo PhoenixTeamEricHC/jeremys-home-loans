@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FF8651">
+<title>Your application - Jeremy's Home Loans</title>
+<link rel="icon" type="image/png" href="logos/jeremy-logo-sml.png">
+<style>
+  :root {
+    --orange: #FF8651;
+    --blue: #1B5E8F;
+    --cyan: #3CC49E;
+    --maroon: #A62729;
+    --grey: #5A5E61;
+    --charcoal: #2E3133;
+    --cream: #F0EFCB;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--grey);
+    font-family: "Times New Roman", Times, serif;
+    font-size: 19px;
+    line-height: 1.5;
+  }
+  a { color: var(--blue); }
+  ::selection { background: var(--cyan); color: var(--charcoal); }
+
+  /* Same dark band as the front door. The dark logo, at its own size (500 x 300). */
+  header {
+    text-align: center;
+    background: var(--charcoal);
+    border-bottom: 4px solid var(--orange);
+    padding: 16px 20px 12px;
+  }
+  header a { display: inline-block; }
+  header img { display: block; margin: 0 auto; width: 500px; max-width: 100%; height: auto; }
+  header p { margin: 2px 0 0; color: var(--cream); font-style: italic; font-size: 1.1rem; }
+
+  .page { max-width: 760px; margin: 0 auto; padding: 20px 20px 0; }
+
+  /* Where you are */
+  .progress { margin: 0 0 14px; font-size: 0.95rem; }
+  .progress .bar { height: 10px; border: 1px solid var(--grey); background: #fffef4; margin-top: 4px; }
+  .progress .fill { height: 100%; background: var(--orange); width: 0; }
+
+  .box {
+    background: #fffef4;
+    border: 3px double var(--grey);
+    padding: 22px 28px 18px;
+  }
+  .box h2 { margin: 0 0 6px; font-size: 1.5rem; color: var(--charcoal); }
+
+  .need {
+    margin: 8px 0 18px;
+    padding: 10px 14px;
+    border-left: 4px solid var(--orange);
+    background: var(--cream);
+  }
+  .need p { margin: 0 0 4px; }
+  .need p:last-child { margin-bottom: 0; }
+
+  .req { color: var(--maroon); font-weight: bold; }
+  .opt { font-style: italic; font-size: 0.9rem; }
+
+  .field { margin: 0 0 16px; }
+  .field > label, .field > .label { display: block; font-weight: bold; color: var(--charcoal); }
+  .field .help { display: block; font-size: 0.9rem; margin: 0 0 4px; }
+  input[type=text], input[type=email], input[type=tel], input[type=date], input[type=number], select, textarea {
+    font-family: inherit;
+    font-size: 1rem;
+    color: var(--charcoal);
+    background: #fff;
+    border: 2px inset #d9d8c0;
+    padding: 5px 8px;
+    width: 100%;
+    max-width: 420px;
+  }
+  textarea { max-width: 100%; min-height: 70px; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--cyan); }
+  .money { display: flex; align-items: center; gap: 4px; max-width: 420px; }
+  .money span { font-weight: bold; color: var(--charcoal); }
+  .field.missing input, .field.missing select, .field.missing textarea { border-color: var(--maroon); }
+  .radios label { margin-right: 18px; font-weight: normal; color: var(--grey); }
+
+  .warn {
+    margin: 6px 0 0;
+    padding: 8px 12px;
+    border: 1px solid var(--maroon);
+    background: #f6e3e1;
+    color: var(--charcoal);
+    font-size: 0.95rem;
+  }
+  .ok {
+    padding: 10px 14px;
+    border: 1px solid #2c9a7b;
+    background: #e3f5ee;
+    color: var(--charcoal);
+  }
+  .calc { font-size: 0.95rem; margin: -6px 0 16px; }
+
+  /* Lists of assets / debts */
+  table.rows { border-collapse: collapse; width: 100%; margin: 0 0 10px; }
+  table.rows th { text-align: left; font-size: 0.9rem; color: var(--charcoal); padding: 0 6px 4px 0; }
+  table.rows td { padding: 0 6px 8px 0; vertical-align: top; }
+  table.rows input { max-width: none; }
+
+  /* Buttons: cyan = next/yes, grey = back, maroon = remove, orange = main action */
+  button { font-family: inherit; font-size: 1rem; cursor: pointer; }
+  .btn {
+    display: inline-block;
+    padding: 9px 22px;
+    font-weight: bold;
+    border: 2px outset;
+    text-decoration: none;
+  }
+  .btn:active { border-style: inset; }
+  .btn.next { background: var(--cyan); color: var(--charcoal); border-color: #7fdcc1; }
+  .btn.back { background: var(--grey); color: #fff; border-color: #8a8e91; }
+  .btn.main { background: var(--orange); color: var(--charcoal); border-color: #ffb38f; }
+  .btn.small { padding: 4px 12px; font-size: 0.9rem; }
+  .btn.remove { background: var(--maroon); color: #fff; border-color: #c95b5d; padding: 4px 10px; font-size: 0.9rem; }
+  .btn.link { background: none; border: 0; color: var(--blue); text-decoration: underline; padding: 0; font-weight: normal; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 22px; padding-top: 14px; border-top: 1px dashed var(--grey); }
+  .nav .right { display: flex; gap: 10px; flex-wrap: wrap; margin-left: auto; }
+
+  /* The choice page */
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 10px 0; }
+  .choice { border: 2px solid var(--grey); padding: 14px 16px; background: var(--cream); }
+  .choice h3 { margin: 0 0 6px; color: var(--charcoal); font-size: 1.15rem; }
+  .choice p { margin: 0 0 10px; font-size: 0.95rem; }
+  .loaded { margin: 0 0 16px; }
+
+  .placeholder {
+    border: 2px dashed var(--orange);
+    padding: 16px 18px;
+    background: var(--cream);
+  }
+
+  ul.points { margin: 0 0 10px; padding-left: 22px; list-style: square; }
+  ul.points li { margin: 3px 0; }
+  ul.points li::marker { color: var(--orange); }
+
+  /* The check page */
+  .missing-list h3 { margin: 14px 0 4px; font-size: 1.1rem; color: var(--charcoal); }
+  table.summary { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin: 0 0 12px; }
+  table.summary td { border-bottom: 1px dashed #b9b8a0; padding: 3px 8px 3px 0; vertical-align: top; }
+  table.summary td:first-child { width: 45%; color: var(--charcoal); }
+  .summary-page h3 { margin: 16px 0 4px; font-size: 1.1rem; color: var(--charcoal); display: flex; justify-content: space-between; }
+
+  /* The end page timeline */
+  ol.next-steps { padding-left: 24px; margin: 0 0 14px; }
+  ol.next-steps > li { margin: 0 0 12px; }
+  ol.next-steps > li::marker { color: var(--orange); font-weight: bold; }
+  .when { display: inline-block; font-size: 0.85rem; font-weight: bold; color: var(--charcoal); background: var(--cream); border: 1px solid var(--orange); padding: 0 6px; margin-left: 4px; }
+  .contact { margin-top: 18px; padding: 12px 16px; border: 2px solid var(--blue); background: #e6f1f8; color: var(--charcoal); }
+  .contact h3 { margin: 0 0 6px; }
+
+  /* The (i) "what's this?" helper, same as the front door */
+  .info {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 0.7rem; font-style: italic; font-weight: bold;
+    color: var(--blue); background: transparent;
+    border: 1px solid var(--blue); border-radius: 50%;
+    width: 1.35em; height: 1.35em; line-height: 1.15em;
+    padding: 0; margin-left: 3px; vertical-align: super; cursor: help;
+  }
+  .info:hover, .info:focus { background: var(--blue); color: #fff; outline: none; }
+  .explain {
+    display: block; margin: 4px 0 6px; padding: 8px 12px;
+    font-size: 0.92rem; font-weight: normal;
+    background: #e6f1f8; border: 1px solid var(--blue); color: var(--charcoal);
+  }
+  .explain[hidden] { display: none; }
+  .explain b { color: var(--blue); }
+
+  footer { margin-top: 40px; padding: 16px 0 24px; border-top: 1px solid var(--grey); text-align: center; font-size: 0.9rem; }
+
+  @media (max-width: 560px) {
+    html, body { font-size: 17px; }
+    .box { padding: 16px 14px 12px; }
+    .choices { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html" title="Back to the front page"><img src="logos/jeremy-logo-dark.png" alt="Jeremy's Home Loans" width="500" height="300"></a>
+  <p>Your application, one page at a time.</p>
+</header>
+
+<div class="page">
+  <div class="progress" id="progress" aria-live="polite"></div>
+  <main class="box" id="screen"></main>
+  <footer>
+    &copy; 2026 Jeremy's Home Loans. All rights reserved. &middot; <a href="index.html">Front page</a>
+  </footer>
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+   Jeremy's Home Loans: the application (Form 1003), page by page.
+   Plain code, no model: every step has clear inputs and outputs.
+   Income is a placeholder: bank statements come in the next build.
+   ------------------------------------------------------------------ */
+
+// Plain-language explanations, from knowledge/glossary.md (and the front door).
+const EXPLAIN = {
+  "1003": ["Form 1003", "The standard home loan application, used by lenders across the country. Its full name is the Uniform Residential Loan Application."],
+  primary: ["Primary residence", "The home you live in most of the year. My loan is only for a home you'll live in, not a second home or a rental."],
+  down: ["Down payment", "The part of the price you pay yourself. The rest is the loan."],
+  bsl: ["Bank statement loan", "A home loan that works out a self-employed person's income from the deposits in their bank statements, instead of from tax returns."],
+  le: ["Loan Estimate", "Your loan's terms and costs on three pages. The lender owes it to you within three business days of your applying."],
+  appraisal: ["Appraisal", "An independent opinion of what the home is worth, based on what similar homes nearby sold for."],
+  title: ["Title", "Who legally owns a property, and who else has a claim on it. The title search makes sure the seller can actually sell it to you."],
+  uw: ["Underwriter", "The person who decides whether the loan is made, by the lender's written rules."],
+  cd: ["Closing Disclosure", "The final terms and costs of your loan, given to you at least three business days before closing."],
+  cond: ["Conditions", "The things the underwriter still needs before your loan can close. Once they're all in, you're \"clear to close.\""],
+  declarations: ["Declarations", "Yes-or-no questions every home loan application asks, about your past and about this purchase. Answer them honestly; a \"yes\" isn't automatically a no from me."],
+  dependents: ["Dependents", "People who rely on you for money, like children. Enter 0 if there's no one."],
+  reserves: ["Reserves", "Money you still have after closing, counted in months of house payments."]
+};
+const info = (k, label) => `<button class="info" type="button" data-term="${k}" title="click this to explain this" aria-label="What's ${label || EXPLAIN[k][0]}?">i</button>`;
+
+// --- Form options -------------------------------------------------
+const HOME_KINDS = ["Single-family house", "Townhouse", "Condominium", "Manufactured home", "Other"];
+const OCCUPANCY  = ["Primary residence", "Second home", "Investment property"];
+const STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
+
+// --- The application, in the same shape as borrower/application-answers.json ----
+function blank() {
+  return {
+    home: { kind: "", city: "", state: "", priceGuess: "", occupancy: "", notes: "" },
+    borrower: { name: "", dateOfBirth: "", maritalStatus: "", dependents: "", citizenship: "", phone: "", email: "" },
+    currentAddress: { street: "", city: "", state: "", zip: "", housing: "", monthlyRent: "", yearsThere: "" },
+    employment: { kind: "", business: "", role: "", ownership: "", started: "", businessAddress: "", businessPhone: "" },
+    assets: [],
+    debts: [],
+    noDebts: false,
+    loanAndProperty: { purpose: "", address: "", kind: "", occupancy: "", price: "", downPayment: "", loanAmount: "", downPaymentFrom: "" },
+    declarations: { willLiveInTheHome: null, ownedAHomeInLastThreeYears: null, borrowingAnyOfTheDownPayment: null, bankruptcyInLastSevenYears: null, foreclosureInLastSevenYears: null, partyToALawsuit: null, coSignerOnAnotherDebt: null }
+  };
+}
+let app = blank();
+let loadedFrom = null;      // file name, if the person loaded one
+let fromCheck = false;      // came here from the check page to fix something
+
+const get = path => path.split(".").reduce((o, k) => (o == null ? o : o[k]), app);
+const set = (path, v) => { const ks = path.split("."); const last = ks.pop(); ks.reduce((o, k) => o[k], app)[last] = v; };
+const empty = v => v === "" || v === null || v === undefined || (typeof v === "string" && v.trim() === "");
+const money = n => empty(n) || isNaN(Number(n)) ? "" : "$" + Number(n).toLocaleString("en-US");
+
+// --- The pages ----------------------------------------------------
+// type: text, email, tel, date, number, money, select, textarea, yesno
+const PAGES = [
+  {
+    id: "home", title: "First: what home are you after?",
+    need: `<p>Before the paperwork, tell me what you're looking for and where. I use this to plan around your search from the start.</p>
+           <p>Fields marked <span class="req">required</span> I need. The rest help, but you can skip them.</p>`,
+    fields: [
+      { key: "home.kind", label: "What kind of home?", type: "select", options: HOME_KINDS, required: true },
+      { key: "home.city", label: "Which city or town?", type: "text", required: true, help: "Where you want to buy. If you're looking in a few places, put the main one." },
+      { key: "home.state", label: "Which state?", type: "select", options: STATES, required: true },
+      { key: "home.priceGuess", label: "About what price?", type: "money", required: true, help: "A rough number is fine. You'll give me the exact price later." },
+      { key: "home.occupancy", label: "How will you use it?", type: "select", options: OCCUPANCY, required: true, term: "primary" },
+      { key: "home.notes", label: "Anything else I should know?", type: "textarea", help: "Neighborhood, size, timing, buying with a partner: whatever's on your mind." }
+    ]
+  },
+  { id: "choose", title: "How do you want to fill in the rest?", special: "choose" },
+  {
+    id: "about", title: "About you",
+    need: `<p>Who you are and how I reach you. This is the first part of ${"Form 1003"}${info("1003")}, the standard application.</p>
+           <p>I don't ask for your Social Security number on this page.</p>`,
+    fields: [
+      { key: "borrower.name", label: "Full name", type: "text", required: true, help: "As it's written on your ID." },
+      { key: "borrower.dateOfBirth", label: "Date of birth", type: "date", required: true },
+      { key: "borrower.maritalStatus", label: "Marital status", type: "select", options: ["Married", "Separated", "Unmarried"], required: true, help: "The application asks it this way. \"Unmarried\" includes single, divorced, and widowed." },
+      { key: "borrower.dependents", label: "Number of dependents", type: "number", required: true, term: "dependents" },
+      { key: "borrower.citizenship", label: "Citizenship", type: "select", options: ["U.S. citizen", "Permanent resident", "Non-permanent resident"], required: true },
+      { key: "borrower.phone", label: "Phone", type: "tel", required: true },
+      { key: "borrower.email", label: "Email", type: "email", required: true }
+    ]
+  },
+  {
+    id: "current", title: "Where you live now",
+    need: `<p>Your current address, and whether you rent or own. It tells me what you pay for housing today.</p>`,
+    fields: [
+      { key: "currentAddress.street", label: "Street address", type: "text", required: true, help: "Include the apartment number if there is one." },
+      { key: "currentAddress.city", label: "City", type: "text", required: true },
+      { key: "currentAddress.state", label: "State", type: "select", options: STATES, required: true },
+      { key: "currentAddress.zip", label: "ZIP code", type: "text", required: true },
+      { key: "currentAddress.housing", label: "Do you rent or own?", type: "select", options: ["Rents", "Owns", "Lives rent-free"], required: true },
+      { key: "currentAddress.monthlyRent", label: "Monthly rent", type: "money", requiredIf: () => get("currentAddress.housing") === "Rents", help: "Required if you rent." },
+      { key: "currentAddress.yearsThere", label: "Years at this address", type: "number", required: true }
+    ]
+  },
+  {
+    id: "work", title: "Your work",
+    need: `<p>My loan, a ${"bank statement loan"}${info("bsl")}, is for people who work for themselves. Tell me about your business.</p>`,
+    fields: [
+      { key: "employment.kind", label: "How do you work?", type: "select", options: ["Self-employed", "Employed by a company"], required: true },
+      { key: "employment.business", label: "Business name", type: "text", required: true },
+      { key: "employment.role", label: "Your role", type: "text", required: true, help: "For example: owner, partner." },
+      { key: "employment.ownership", label: "How much of the business you own", type: "text", required: true, help: "For example: 100 percent." },
+      { key: "employment.started", label: "When the business started", type: "date", required: true, help: "I need you to have run the same business for at least 2 years." },
+      { key: "employment.businessAddress", label: "Business address", type: "text", required: true },
+      { key: "employment.businessPhone", label: "Business phone", type: "tel" }
+    ]
+  },
+  { id: "income", title: "Your income", special: "income" },
+  { id: "assets", title: "What you own", special: "assets" },
+  { id: "debts", title: "What you owe", special: "debts" },
+  {
+    id: "property", title: "The home and the loan",
+    need: `<p>The exact home and the numbers. If you haven't picked a home yet, leave the address blank for now: I'll need it before I can send your ${"Loan Estimate"}${info("le")}.</p>`,
+    fields: [
+      { key: "loanAndProperty.purpose", label: "What's the loan for?", type: "select", options: ["Purchase", "Refinance"], required: true },
+      { key: "loanAndProperty.address", label: "The home's address", type: "text", help: "Street, city, state, ZIP. Leave blank if you haven't found it yet." },
+      { key: "loanAndProperty.kind", label: "Kind of home", type: "select", options: HOME_KINDS, required: true },
+      { key: "loanAndProperty.occupancy", label: "How you'll use it", type: "select", options: OCCUPANCY, required: true, term: "primary" },
+      { key: "loanAndProperty.price", label: "Price", type: "money", required: true },
+      { key: "loanAndProperty.downPayment", label: "Down payment", type: "money", required: true, term: "down" },
+      { key: "loanAndProperty.loanAmount", label: "Loan amount you want", type: "money", required: true, help: "Usually the price minus the down payment." },
+      { key: "loanAndProperty.downPaymentFrom", label: "Where the down payment comes from", type: "text", required: true, help: "For example: personal savings." }
+    ]
+  },
+  {
+    id: "declarations", title: "A few yes-or-no questions",
+    need: `<p>These are the ${"declarations"}${info("declarations")}. Every one is <span class="req">required</span>. A "yes" doesn't mean no; it means I may ask you about it.</p>`,
+    fields: [
+      { key: "declarations.willLiveInTheHome", label: "Will you live in this home as your main home?", type: "yesno", required: true },
+      { key: "declarations.ownedAHomeInLastThreeYears", label: "Have you owned a home in the last 3 years?", type: "yesno", required: true },
+      { key: "declarations.borrowingAnyOfTheDownPayment", label: "Are you borrowing any part of the down payment?", type: "yesno", required: true },
+      { key: "declarations.bankruptcyInLastSevenYears", label: "Have you declared bankruptcy in the last 7 years?", type: "yesno", required: true },
+      { key: "declarations.foreclosureInLastSevenYears", label: "Have you lost a home to foreclosure in the last 7 years?", type: "yesno", required: true },
+      { key: "declarations.partyToALawsuit", label: "Are you a party to a lawsuit that could cost you money?", type: "yesno", required: true },
+      { key: "declarations.coSignerOnAnotherDebt", label: "Have you co-signed for, or guaranteed, someone else's debt?", type: "yesno", required: true }
+    ]
+  },
+  { id: "check", title: "The check", special: "check" },
+  { id: "done", title: "You're done", special: "done" }
+];
+const pageIndex = id => PAGES.findIndex(p => p.id === id);
+let at = 0;
+
+// --- Drawing a field ------------------------------------------------
+function isRequired(f) { return f.required || (f.requiredIf && f.requiredIf()); }
+function fieldHTML(f) {
+  const v = get(f.key);
+  const id = "f-" + f.key.replace(/\./g, "-");
+  const tag = f.required ? `<span class="req">required</span>` : (f.requiredIf ? "" : `<span class="opt">(optional)</span>`);
+  const label = `${f.label}${f.term ? info(f.term) : ""} ${tag}`;
+  const help = f.help ? `<span class="help">${f.help}</span>` : "";
+  let input;
+  if (f.type === "select") {
+    const opts = [...f.options];
+    if (!empty(v) && !opts.includes(v)) opts.push(v); // keep a value from a file even if it isn't one of the choices
+    input = `<select id="${id}" data-key="${f.key}"><option value="">Choose one</option>${opts.map(o => `<option${o === v ? " selected" : ""}>${o}</option>`).join("")}</select>`;
+  } else if (f.type === "textarea") {
+    input = `<textarea id="${id}" data-key="${f.key}">${esc(v)}</textarea>`;
+  } else if (f.type === "money") {
+    input = `<div class="money"><span>$</span><input id="${id}" type="number" min="0" step="1" data-key="${f.key}" data-num="1" value="${esc(v)}"></div>`;
+  } else if (f.type === "yesno") {
+    const name = id;
+    return `<div class="field" data-field="${f.key}"><span class="label" id="${id}-l">${f.label} <span class="req">required</span></span>
+      <div class="radios" role="radiogroup" aria-labelledby="${id}-l">
+        <label><input type="radio" name="${name}" data-key="${f.key}" data-bool="1" value="true"${v === true ? " checked" : ""}> Yes</label>
+        <label><input type="radio" name="${name}" data-key="${f.key}" data-bool="1" value="false"${v === false ? " checked" : ""}> No</label>
+      </div><div class="note-slot"></div></div>`;
+  } else {
+    const num = f.type === "number" ? ` min="0" step="1" data-num="1"` : "";
+    input = `<input id="${id}" type="${f.type}" data-key="${f.key}"${num} value="${esc(v)}">`;
+  }
+  return `<div class="field" data-field="${f.key}"><label for="${id}">${label}</label>${help}${input}<div class="note-slot"></div></div>`;
+}
+function esc(v) { return empty(v) ? "" : String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+
+// Upfront warnings: things Jeremy can't do, said right away (brand promise 3).
+function warningFor(key) {
+  const v = get(key);
+  if ((key === "home.occupancy" || key === "loanAndProperty.occupancy") && v && v !== "Primary residence")
+    return "Straight answer: I only lend on a home you'll live in. A second home or a rental isn't something my loan covers.";
+  if (key === "employment.kind" && v === "Employed by a company")
+    return "Straight answer: my loan is for people who work for themselves. If you're paid by an employer, a different kind of loan will likely suit you better.";
+  if (key === "loanAndProperty.purpose" && v === "Refinance")
+    return "Straight answer: my loan is for buying a home, not refinancing one you already own.";
+  if (key === "declarations.willLiveInTheHome" && v === false)
+    return "Straight answer: I only lend on a home you'll live in.";
+  if (key === "employment.started" && v) {
+    const two = new Date(); two.setFullYear(two.getFullYear() - 2);
+    if (new Date(v) > two) return "Heads up: I need you to have run the same business for at least 2 years. From this date, it's less than that.";
+  }
+  return "";
+}
+function refreshWarnings() {
+  document.querySelectorAll("[data-field]").forEach(el => {
+    const w = warningFor(el.dataset.field);
+    const slot = el.querySelector(".note-slot");
+    if (slot) slot.innerHTML = w ? `<div class="warn">${w}</div>` : "";
+  });
+  const calc = document.getElementById("calc");
+  if (calc) calc.innerHTML = calcLine();
+}
+function calcLine() {
+  const p = get("loanAndProperty.price"), d = get("loanAndProperty.downPayment"), l = get("loanAndProperty.loanAmount");
+  if (empty(p) || empty(d)) return "";
+  const diff = Number(p) - Number(d);
+  let s = `Price ${money(p)} minus down payment ${money(d)} = ${money(diff)}.`;
+  if (!empty(l) && Number(l) !== diff) s += ` <b>Your loan amount (${money(l)}) is different from that. Check it.</b>`;
+  else if (!empty(l)) s += " That matches your loan amount.";
+  return s;
+}
+
+// --- Drawing a page -------------------------------------------------
+function render() {
+  const page = PAGES[at];
+  const screen = document.getElementById("screen");
+  // Progress: count the pages after the choice as the numbered steps.
+  const total = PAGES.length;
+  document.getElementById("progress").innerHTML =
+    `Page ${at + 1} of ${total}: <b>${page.title}</b><div class="bar"><div class="fill" style="width:${Math.round(((at + 1) / total) * 100)}%"></div></div>`;
+
+  let body = `<h2>${page.title}</h2>`;
+  if (page.special === "choose") body += chooseHTML();
+  else if (page.special === "income") body += incomeHTML();
+  else if (page.special === "assets") body += assetsHTML();
+  else if (page.special === "debts") body += debtsHTML();
+  else if (page.special === "check") body += checkHTML();
+  else if (page.special === "done") body += doneHTML();
+  else {
+    if (loadedFrom && at > pageIndex("choose")) body += `<p class="ok loaded">Filled in from <b>${esc(loadedFrom)}</b>. Look each answer over and fix anything that's wrong.</p>`;
+    body += `<div class="need">${page.need}</div>` + page.fields.map(fieldHTML).join("");
+    if (page.id === "property") body = body.replace(/(<div class="field" data-field="loanAndProperty.downPaymentFrom">)/, `<p class="calc" id="calc"></p>$1`);
+  }
+  body += navHTML(page);
+  screen.innerHTML = body;
+  wire();
+  refreshWarnings();
+  window.scrollTo(0, 0);
+  const first = screen.querySelector("h2"); if (first) { first.tabIndex = -1; first.focus({ preventScroll: true }); }
+}
+
+function navHTML(page) {
+  if (page.id === "done") return `<div class="nav"><a class="btn back" href="index.html">Back to the front page</a></div>`;
+  if (page.id === "choose") return `<div class="nav"><button class="btn back" data-go="back">&larr; Back</button></div>`;
+  const back = at > 0 ? `<button class="btn back" data-go="back">&larr; Back</button>` : `<a class="btn back" href="index.html">&larr; Front page</a>`;
+  let right = "";
+  if (page.id === "check") {
+    const ok = missing().length === 0;
+    right = `<button class="btn main" data-go="submit"${ok ? "" : " disabled"}>Send my application &rarr;</button>`;
+  } else {
+    if (fromCheck) right += `<button class="btn small next" data-go="check">Back to the check</button>`;
+    right += `<button class="btn next" data-go="next">Next &rarr;</button>`;
+  }
+  return `<div class="nav">${back}<div class="right">${right}</div></div>`;
+}
+
+// --- The choice: load a file, or type it in -------------------------
+function chooseHTML() {
+  const msg = loadedFrom ? `<p class="ok">Loaded <b>${esc(loadedFrom)}</b>. Next, I'll take you through each page so you can check it.</p>` : "";
+  return `<div class="need"><p>Got it. Now I need your details for the application. There are two ways in. Either way, you'll go through every page, see every answer, and can change anything.</p></div>
+    ${msg}
+    <div class="choices">
+      <div class="choice">
+        <h3>Load your file</h3>
+        <p>If you have your answers saved in a file (like <code>application-answers.json</code>), load it and I'll fill in what I can. You still check every page.</p>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+        <button class="btn next" id="pick">Choose a file&hellip;</button>
+        <div id="file-error"></div>
+      </div>
+      <div class="choice">
+        <h3>Type it in</h3>
+        <p>Go page by page and fill it in yourself. About eight short pages. I'll tell you what each one needs.</p>
+        <button class="btn next" data-go="manual">Fill it in myself &rarr;</button>
+      </div>
+    </div>`;
+}
+function loadFile(file) {
+  const r = new FileReader();
+  r.onload = () => {
+    let data;
+    try { data = JSON.parse(r.result); } catch (e) { return fileError("That file isn't one I can read. It needs to be a .json file of application answers."); }
+    if (!data || typeof data !== "object" || !(data.borrower || data.currentAddress || data.loanAndProperty))
+      return fileError("I read the file, but it doesn't look like application answers. Nothing was filled in.");
+    const fresh = blank();
+    fresh.home = app.home; // keep what they told me on the first page
+    for (const part of ["borrower", "currentAddress", "employment", "loanAndProperty", "declarations"])
+      if (data[part] && typeof data[part] === "object") for (const k of Object.keys(fresh[part])) if (k in data[part]) fresh[part][k] = data[part][k];
+    if (Array.isArray(data.assets)) fresh.assets = data.assets.map(a => ({ what: a.what ?? "", balance: a.balance ?? "" }));
+    if (Array.isArray(data.debts)) { fresh.debts = data.debts.map(d => ({ what: d.what ?? "", balance: d.balance ?? "", payment: d.payment ?? "" })); fresh.noDebts = data.debts.length === 0; }
+    app = fresh;
+    loadedFrom = file.name;
+    at = pageIndex("about");
+    render();
+  };
+  r.onerror = () => fileError("I couldn't open that file.");
+  r.readAsText(file);
+}
+function fileError(msg) { document.getElementById("file-error").innerHTML = `<div class="warn">${msg}</div>`; }
+
+// --- Income: placeholder until the bank statements build ------------
+function incomeHTML() {
+  return `<div class="placeholder">
+      <p><b>This part comes back next.</b></p>
+      <p>For my loan, I don't ask you to type in what you earn. I work it out from your last 12 months of business bank statements. That part of the application isn't built yet, so there's nothing to fill in here today.</p>
+      <p>Nothing on this page is required right now. Press Next to keep going.</p>
+    </div>`;
+}
+
+// --- Assets and debts: lists you can add to -------------------------
+function assetsHTML() {
+  const rows = app.assets.map((a, i) => `<tr>
+      <td><input type="text" data-list="assets" data-i="${i}" data-k="what" value="${esc(a.what)}" aria-label="Account ${i + 1}: what it is"></td>
+      <td><div class="money"><span>$</span><input type="number" min="0" data-list="assets" data-i="${i}" data-k="balance" value="${esc(a.balance)}" aria-label="Account ${i + 1}: balance"></div></td>
+      <td><button class="btn remove" data-remove="assets" data-i="${i}" aria-label="Remove account ${i + 1}">Remove</button></td></tr>`).join("");
+  return (loadedFrom ? `<p class="ok loaded">Filled in from <b>${esc(loadedFrom)}</b>. Look each line over and fix anything that's wrong.</p>` : "") +
+    `<div class="need"><p>Your bank accounts, savings, and retirement accounts, with what's in each today. It shows me where your down payment comes from, and what you'll have left after closing (your ${"reserves"}${info("reserves")}).</p>
+     <p><span class="req">required</span>: at least one account, with a name and a balance on every line.</p></div>
+    <table class="rows"><thead><tr><th>What it is (e.g. "Personal savings ...1187")</th><th>Balance</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="3"><i>No accounts yet.</i></td></tr>`}</tbody></table>
+    <button class="btn small next" data-add="assets">+ Add an account</button>`;
+}
+function debtsHTML() {
+  const rows = app.debts.map((d, i) => `<tr>
+      <td><input type="text" data-list="debts" data-i="${i}" data-k="what" value="${esc(d.what)}" aria-label="Debt ${i + 1}: what it is"></td>
+      <td><div class="money"><span>$</span><input type="number" min="0" data-list="debts" data-i="${i}" data-k="balance" value="${esc(d.balance)}" aria-label="Debt ${i + 1}: balance"></div></td>
+      <td><div class="money"><span>$</span><input type="number" min="0" data-list="debts" data-i="${i}" data-k="payment" value="${esc(d.payment)}" aria-label="Debt ${i + 1}: monthly payment"></div></td>
+      <td><button class="btn remove" data-remove="debts" data-i="${i}" aria-label="Remove debt ${i + 1}">Remove</button></td></tr>`).join("");
+  return (loadedFrom ? `<p class="ok loaded">Filled in from <b>${esc(loadedFrom)}</b>. Look each line over and fix anything that's wrong.</p>` : "") +
+    `<div class="need"><p>Every loan and card you pay on: car loans, student loans, credit cards, and the like. I need what you still owe and what you pay each month.</p>
+     <p><span class="req">required</span>: list each debt with all three boxes filled in, or tick "I don't owe anything."</p></div>
+    <p><label><input type="checkbox" id="nodebts"${app.noDebts ? " checked" : ""}> I don't owe anything.</label></p>
+    <div id="debt-rows"${app.noDebts ? " hidden" : ""}>
+    <table class="rows"><thead><tr><th>What it is</th><th>Still owed</th><th>Monthly payment</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="4"><i>No debts listed yet.</i></td></tr>`}</tbody></table>
+    <button class="btn small next" data-add="debts">+ Add a debt</button></div>`;
+}
+
+// --- The big check --------------------------------------------------
+function missing() {
+  const out = [];
+  for (const p of PAGES) {
+    if (p.fields) for (const f of p.fields) if (isRequired(f) && empty(get(f.key))) out.push({ page: p.id, what: f.label });
+    if (p.id === "about" && !empty(app.borrower.email) && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(app.borrower.email)) out.push({ page: "about", what: "Email (it doesn't look like an email address)" });
+    if (p.id === "assets") {
+      if (app.assets.length === 0) out.push({ page: "assets", what: "At least one account" });
+      app.assets.forEach((a, i) => { if (empty(a.what) || empty(a.balance)) out.push({ page: "assets", what: `Account ${i + 1}: ${empty(a.what) ? "what it is" : ""}${empty(a.what) && empty(a.balance) ? " and " : ""}${empty(a.balance) ? "balance" : ""}` }); });
+    }
+    if (p.id === "debts" && !app.noDebts) {
+      if (app.debts.length === 0) out.push({ page: "debts", what: "Your debts, or tick \"I don't owe anything\"" });
+      app.debts.forEach((d, i) => { const gaps = ["what", "balance", "payment"].filter(k => empty(d[k])); if (gaps.length) out.push({ page: "debts", what: `Debt ${i + 1}: ${gaps.map(g => ({ what: "what it is", balance: "still owed", payment: "monthly payment" })[g]).join(", ")}` }); });
+    }
+  }
+  return out;
+}
+function checkHTML() {
+  const gaps = missing();
+  let html;
+  if (gaps.length) {
+    const byPage = {};
+    gaps.forEach(g => (byPage[g.page] = byPage[g.page] || []).push(g.what));
+    html = `<div class="warn" style="margin:0 0 12px"><b>Not yet.</b> ${gaps.length} required ${gaps.length === 1 ? "thing is" : "things are"} still empty. Go back and fill ${gaps.length === 1 ? "it" : "them"} in, and you can send your application.</div>
+      <div class="missing-list">` +
+      Object.entries(byPage).map(([pid, items]) => `<h3>${PAGES[pageIndex(pid)].title}</h3>
+        <ul class="points">${items.map(i => `<li>${i}</li>`).join("")}</ul>
+        <button class="btn small next" data-jump="${pid}">Go fix this page</button>`).join("") + `</div>`;
+  } else {
+    html = `<p class="ok"><b>Everything required is filled in.</b> Read it over once more below. If it's right, send it.</p>`;
+  }
+  html += `<p style="margin-top:16px"><b>Still to come:</b> your income, from your bank statements. That's the next part, and it doesn't hold you up today.</p>`;
+  html += `<h3 style="margin:22px 0 0;color:var(--charcoal)">Everything you told me</h3>` + summaryHTML();
+  return html;
+}
+function summaryHTML() {
+  const yn = v => v === true ? "Yes" : v === false ? "No" : "";
+  const show = (f, v) => f.type === "money" ? money(v) : f.type === "yesno" ? yn(v) : esc(v);
+  return PAGES.filter(p => p.fields || p.id === "assets" || p.id === "debts").map(p => {
+    let rows;
+    if (p.fields) rows = p.fields.map(f => `<tr><td>${f.label}</td><td>${show(f, get(f.key)) || "<i>blank</i>"}</td></tr>`).join("");
+    else if (p.id === "assets") rows = app.assets.map(a => `<tr><td>${esc(a.what) || "<i>blank</i>"}</td><td>${money(a.balance) || "<i>blank</i>"}</td></tr>`).join("") || `<tr><td colspan="2"><i>None listed</i></td></tr>`;
+    else rows = app.noDebts ? `<tr><td colspan="2">I don't owe anything.</td></tr>` : app.debts.map(d => `<tr><td>${esc(d.what) || "<i>blank</i>"}</td><td>${money(d.balance) || "<i>blank</i>"} owed, ${money(d.payment) || "<i>blank</i>"} a month</td></tr>`).join("") || `<tr><td colspan="2"><i>None listed</i></td></tr>`;
+    return `<div class="summary-page"><h3>${p.title} <button class="btn link" data-jump="${p.id}">Change</button></h3><table class="summary">${rows}</table></div>`;
+  }).join("");
+}
+
+// --- The end: status, what happens next, how to reach me ------------
+function doneHTML() {
+  const first = (app.borrower.name || "").split(" ")[0];
+  return `<p class="ok"><b>Status: your application is filled in and complete${first ? `, ${esc(first)}` : ""}.</b> Every required answer is in. The only part still to come is your income, from your bank statements.</p>
+    <p><button class="btn small next" id="save">Save a copy of my answers</button> <span class="opt">Downloads them as a file you can keep or load again later.</span></p>
+
+    <h3 style="color:var(--charcoal);margin:22px 0 6px">What happens next</h3>
+    <ol class="next-steps">
+      <li><b>You send your bank statements.</b> <span class="when">Next</span><br>
+        Your last 12 months of business bank statements. I add up the deposits, take out the cost of running your business, and what's left, per month, is your income for the loan.</li>
+      <li><b>You get your Loan Estimate${info("le")}.</b> <span class="when">Within 3 business days</span><br>
+        Three pages: your rate, your payment, and your costs. The 3-day clock starts once I have six things:
+        <ul class="points">
+          <li>Your name. <i>You gave me this.</i></li>
+          <li>The home's address. <i>${empty(app.loanAndProperty.address) ? "Still needed: you left it blank." : "You gave me this."}</i></li>
+          <li>An estimate of the home's value. <i>Your price covers this.</i></li>
+          <li>The loan amount you want. <i>You gave me this.</i></li>
+          <li>Your income. <i>Still to come, from your bank statements.</i></li>
+          <li>Your Social Security number. <i>Still to come: this page doesn't ask for it.</i></li>
+        </ul></li>
+      <li><b>You hand over the rest of the paperwork.</b> <span class="when">As soon as you can</span>
+        <ul class="points">
+          <li>Proof you've run the business for 2 years, like a business license or a letter from your accountant.</li>
+          <li>Statements showing your savings.</li>
+          <li>Proof of homeowner's insurance.</li>
+          <li>An explanation for any big deposit that isn't from your business.</li>
+        </ul>
+        I also order an ${"appraisal"}${info("appraisal")} and a ${"title"}${info("title")} search on the home.</li>
+      <li><b>You get a decision.</b> <span class="when">Within 30 days of a complete application</span><br>
+        An ${"underwriter"}${info("uw")} decides: yes, yes with ${"conditions"}${info("cond")}, on hold, or no. If it's no, I'll tell you exactly which rule you missed.</li>
+      <li><b>You get your Closing Disclosure${info("cd")}, then you close.</b> <span class="when">At least 3 business days before closing</span><br>
+        The final numbers. Check them against your Loan Estimate. Then you sign, the money goes to the seller, and you get the keys.</li>
+    </ol>
+    <p><b>What you'll get from me, in order:</b></p>
+    <ul class="points">
+      <li>Your Loan Estimate.</li>
+      <li>A list of the paperwork I still need.</li>
+      <li>My decision, in writing.</li>
+      <li>Your Closing Disclosure.</li>
+    </ul>
+
+    <div class="contact">
+      <h3>Questions? Something changed?</h3>
+      <p style="margin:0 0 6px">If anything comes up, or you're not sure about something here, get in touch. Don't guess.</p>
+      <ul class="points" style="margin:0">
+        <li>Phone: <a href="tel:6145550100">614-555-0100</a></li>
+        <li>Email: <a href="mailto:hello@jeremyshomeloans.example">hello@jeremyshomeloans.example</a></li>
+      </ul>
+    </div>`;
+}
+function saveCopy() {
+  const out = {
+    note: "Application answers saved from Jeremy's Home Loans. Income comes from bank statements, in the next part.",
+    home: app.home, borrower: app.borrower, currentAddress: app.currentAddress, employment: app.employment,
+    income: { how: "Worked out from 12 months of business bank statements. Not yet done." },
+    assets: app.assets, debts: app.noDebts ? [] : app.debts, loanAndProperty: app.loanAndProperty, declarations: app.declarations
+  };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
+  a.download = "my-application.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// --- Wiring ---------------------------------------------------------
+function go(where) {
+  if (where === "back") at = Math.max(0, at - 1);
+  else if (where === "next") {
+    // Starting the details from the first page: the "home" answers seed the property page.
+    if (PAGES[at].id === "home") {
+      if (empty(app.loanAndProperty.kind)) app.loanAndProperty.kind = app.home.kind;
+      if (empty(app.loanAndProperty.occupancy)) app.loanAndProperty.occupancy = app.home.occupancy;
+    }
+    at = Math.min(PAGES.length - 1, at + 1);
+  }
+  else if (where === "manual") { at = pageIndex("about"); }
+  else if (where === "check") { fromCheck = false; at = pageIndex("check"); }
+  else if (where === "submit") { if (missing().length) return render(); fromCheck = false; at = pageIndex("done"); }
+  if (PAGES[at].id === "check") fromCheck = false;
+  render();
+}
+function wire() {
+  const s = document.getElementById("screen");
+  s.querySelectorAll("[data-key]").forEach(el => {
+    const ev = el.tagName === "SELECT" || el.type === "radio" || el.type === "date" ? "change" : "input";
+    el.addEventListener(ev, () => {
+      let v = el.value;
+      if (el.dataset.bool) v = el.value === "true";
+      else if (el.dataset.num) v = v === "" ? "" : Number(v);
+      set(el.dataset.key, v);
+      refreshWarnings();
+    });
+  });
+  s.querySelectorAll("[data-list]").forEach(el => el.addEventListener("input", () => {
+    const v = el.type === "number" ? (el.value === "" ? "" : Number(el.value)) : el.value;
+    app[el.dataset.list][+el.dataset.i][el.dataset.k] = v;
+  }));
+  s.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => {
+    app[b.dataset.add].push(b.dataset.add === "assets" ? { what: "", balance: "" } : { what: "", balance: "", payment: "" });
+    render();
+    const ins = s.querySelectorAll(`[data-list="${b.dataset.add}"][data-k="what"]`); if (ins.length) ins[ins.length - 1].focus();
+  }));
+  s.querySelectorAll("[data-remove]").forEach(b => b.addEventListener("click", () => { app[b.dataset.remove].splice(+b.dataset.i, 1); render(); }));
+  const nd = document.getElementById("nodebts");
+  if (nd) nd.addEventListener("change", () => { app.noDebts = nd.checked; document.getElementById("debt-rows").hidden = nd.checked; });
+  s.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+  s.querySelectorAll("[data-jump]").forEach(b => b.addEventListener("click", () => { fromCheck = true; at = pageIndex(b.dataset.jump); render(); }));
+  const pick = document.getElementById("pick"), file = document.getElementById("file");
+  if (pick) { pick.addEventListener("click", () => file.click()); file.addEventListener("change", () => file.files[0] && loadFile(file.files[0])); }
+  const save = document.getElementById("save"); if (save) save.addEventListener("click", saveCopy);
+  s.querySelectorAll(".info").forEach(btn => btn.addEventListener("click", e => {
+    e.preventDefault();
+    const id = "explain-" + btn.dataset.term + "-" + at;
+    let box = document.getElementById(id);
+    if (box) { box.hidden = !box.hidden; btn.setAttribute("aria-expanded", String(!box.hidden)); return; }
+    const [word, text] = EXPLAIN[btn.dataset.term];
+    box = document.createElement("span");
+    box.className = "explain"; box.id = id;
+    box.innerHTML = `<b>${word}:</b> ${text}`;
+    const host = btn.closest("li, p, .field");
+    if (host.classList.contains("field")) btn.closest("label, .label").after(box); else host.append(box);
+    btn.setAttribute("aria-controls", id); btn.setAttribute("aria-expanded", "true");
+  }));
+}
+
+render();
+</script>
+</body>
+</html>

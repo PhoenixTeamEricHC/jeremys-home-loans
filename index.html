@@ -162,6 +162,10 @@
   }
   .cta a:hover, .cta a:focus { border-style: inset; }
   .cta small { display: block; margin-top: 8px; }
+  .cta-row { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
+  .cta-item { flex: 0 1 300px; }
+  /* Orange for the main action; Charcoal text on orange, per brand.md */
+  .cta a.start { background: var(--orange); border-color: #ffb38f; }
 
   footer {
     margin-top: 40px;
@@ -317,8 +321,16 @@
   </main>
 
   <div class="cta">
-    <a href="roadmap.html">See the full roadmap &rarr;</a>
-    <small>Every step in detail: the paperwork, the timeline, and what to expect.</small>
+    <div class="cta-row">
+      <div class="cta-item">
+        <a class="start" href="application.html">Start your loan application &rarr;</a>
+        <small>We fill it in together, one short page at a time.</small>
+      </div>
+      <div class="cta-item">
+        <a href="roadmap.html">See the full roadmap &rarr;</a>
+        <small>Every step in detail: the paperwork, the timeline, and what to expect.</small>
+      </div>
+    </div>
   </div>
 
   <footer>
